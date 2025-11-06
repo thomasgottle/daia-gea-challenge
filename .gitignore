@@ -1,0 +1,14 @@
+# Virtual environments
+.venv/
+.env
+
+# Logs and temp files
+*.log
+logs/
+
+# IDEs
+.vscode/
+.idea/
+
+# MacOS system files
+.DS_Store
