@@ -1,0 +1,65 @@
+﻿Site,L2ID,Division,DivisionFI,ModulK,CurrCode,CountryCode,Location,CompanyName,Region,GEA_Region
+Ahaus,805,LPT,LPT,BA-S,EUR,DE,Ahaus,GEA TDS GmbH,Nordrhein-Westfalen,DACH
+Bakel,306,FHT,FHT,AD,EUR,NL,Bakel,GEA Food Sol. Bakel,Brabant,NCE
+Bangalore-Sep,209,MPS-APAC,SFT,APAC,INR,IN,Bangalore,GEA Westfalia Separator India Pvt. Ltd.,Bangalore& Deli  ,APAC
+Bangalore-VP,205,MPS-APAC,SFT,APAC,INR,IN,Bangalore,GEA TU FLC IN -rep.,Bangalore& Deli  ,APAC
+Berlin,501,HRT,HRT,MD2,EUR,DE,Berlin,GEA Refrig. Germany,Berlin,DACH
+Bodenheim,605,SFT,SFT,FLC,EUR,DE,Bodenheim,Hilge GmbH&Co. KG,Rheinland-Pfalz,DACH
+Bönen,301,FT,FT,AD,EUR,DE,Bönen,GEA Farm Technolog.,Nordrhein-Westfalen,DACH
+Büchen,601,SFT,SFT,FLC,EUR,DE,Büchen,GEA Tuchenhagen GmbH,Schleswig-Holstein,DACH
+Colognola,802,FHT,FHT,BA-S,EUR,IT,Colognola,Imaforni Int'l S.p.A.,Venetien,WE&MEA
+Den Bosch,503,HRT,HRT,MD2,EUR,NL,Den Bosch,GEA Grasso rep.,null,NCE
+Dijon,302,FT,FT,AD,EUR,FR,Dijon,GEA Farm Techn. Japy,Saint-Apollinaire,WE&MEA
+Drummondville,102,FT,FT,NAMLAM,CAD,CA,Drummondville,GEA Farm Tech. Canada Inc. Houle,Quebec,NAM
+Eastleigh,812,FHT,FHT,BA-S,GBP,UK,Eastleigh,GEA Pharma Systems Ltd.,null,NCE
+Frickenhausen,505,HRT,HRT,MD2,EUR,DE,Frickenhausen,GEA Bock GmbH,Baden-Württemberg,DACH
+Galesville,101,FT,FT,NAMLAM,USD,US,Galesville,"GEA Farm Technologies, Inc. Wilmington, Delaware",Wisconsin,NAM
+Galliera Veneta,701,FHT,FHT,Pavan,EUR,IT,Galliera,Pavan S.p.A,null,WE&MEA
+Halle,810,FHT,FHT,BA-S,EUR,BE,Halle,GEA Process Engineering NV,null,NCE
+Hamilton-Avapac,825,LPT,LPT,BA-S,NZD,NZ,Hamilton,GEA Avapac Ltd.,Waikato,APAC
+Hamilton-Milfos,206,FT,FT,APAC,NZD,NZ,Hamilton,GEA Milfos International Limited,Waikato,APAC
+Hudson,831,LPT,LPT,BA-S,USD,US,Hudson,GEA Sys. North America LLC,Wisconsin,NAM
+Huerth,806,FHT,FHT,BA-S,EUR,DE,Huerth,GEA Lyophil GmbH,Nordrhein-Westfalen,DACH
+Jaguariuna,104,FT,FT,NAMLAM,BRL,BR,Jaguariuna,GEA Equip e Soluc BR,Sao Paulo,LAM
+Kempten,307,FHT,FHT,AD,EUR,DE,Kempten,GEA Food Sol. Germany Bühl - rep.,Bayern,DACH
+Kirchberg,603,SFT,SFT,FLC,CHF,CH,Kirchberg,GEA Aseptomag Hold.,St. Gallen,DACH
+Kitzingen,804,LPT,LPT,BA-S,EUR,DE,Kitzingen,GEA Brewery Systems GmbH,Bayern,DACH
+Klimovsk,835,MPS-EE,HRT,BA-S,RUB,RU,Klimovsk,OOO GEA Refrigeration RUS,null,EE
+Kolomna,303,FT,FT,AD,RUB,RU,Kolomna,Wilarus OOO  (NCC) 42521=RUS,null,EE
+Koszalin,602,MPS-EE,SFT,FLC,PLN,PL,Koszalin,GEA TU Poska,null,EE
+Koszalin-CCEE,612,MPS-EE,SFT,FLC,PLN,PL,Koszalin,GEA TU Poska,null,EE
+Krizevci,836,LPT,LPT,BA-S,EUR,SI,Krizevci,GEA Vipoll d.o.o.,Slowenien,EE
+Leeuwarden,304,FT,FT,AD,EUR,NL,Leeuwarden,Royal de Boer,null,NCE
+Manfredonia,705,FHT,FHT,Pavan,EUR,IT,Manfredonia,Golfetto Sangati S.r.l.,Apulien,WE&MEA
+Niederahr,403,SFT,SFT,MD1,EUR,DE,Niederahr,GEA WS Group GmbH Niederahr,Rheinland-Pfalz,DACH
+Oelde,401,SFT,SFT,MD1,EUR,DE,Oelde,GEA WS Group GmbH Oelde,Nordrhein-Westfalen,DACH
+Oelde-Skids,402,SFT,SFT,MD1,EUR,DE,Oelde,GEA WS Group GmbH Oelde-Skids,Nordrhein-Westfalen,DACH
+Parma,310,SFT,SFT,AD,EUR,IT,Parma,GEA Mech.Equip. IT,Emilia-Romagna,WE&MEA
+Peveragno,809,LPT,LPT,BA-S,EUR,IT,Peveragno,CMT S.p.A.,Piemont,WE&MEA
+Prenzlau,507,HRT,HRT,MD2,EUR,DE,Prenzlau,GEA AWP GmbH,Brandenburg,DACH
+Quinto di Treviso,704,FHT,FHT,Pavan,EUR,IT,Quinto,Golfetto Sangati S.r.l.,Venetien,WE&MEA
+Richmond,832,FHT,FHT,BA-S,CAD,CA,Richmond,GEA Refrigeration Canada Inc.,British-Columbia,NAM
+Sala Baganza,801,LPT,LPT,BA-S,EUR,IT,Sala Baganza,GEA Procomac S.p.A.,null,WE&MEA
+Shijiazhuang-FHT,842,MPS-APAC,FHT,null,CNY,CN,Shijiazhuang,GEA PE Shijiazh. worksh.-FHT Pharma rep.,Hebei,APAC
+Shijiazhuang-LPT,822,MPS-APAC,LPT,BA-S,CNY,CN,Shijiazhuang,GEA PE Shijiazh. worksh.-FHT Pharma rep.,Hebei,APAC
+Soeborg,813,LPT,LPT,BA-S,DKK,DK,Soeborg,GEA Process Engin. A/S (DK),null,NCE
+Stribro,506,HRT,HRT,MD2,CZK,CZ,Stribro,GEA Bock Czech,null,EE
+Suzhou-Bock,208,MPS-APAC,HRT,APAC,CNY,CN,Suzhou,GEA BA–Equipment - Suzhou reporting,Jiangsu,APAC
+Suzhou-FHT,222,MPS-APAC,FHT,null,CNY,CN,Suzhou,GEA RT Suzhou - LPT Chem. Reporting,Jiangsu,APAC
+Suzhou-LPT,212,MPS-APAC,LPT,null,CNY,CN,Suzhou,GEA Proc. Engin. CN Branch,Jiangsu,APAC
+Suzhou-VP,202,MPS-APAC,SFT,APAC,CNY,CN,Suzhou,GEA RT Suzhou - LPT Chem. Reporting,Jiangsu,APAC
+Svendborg,807,LPT,LPT,BA-S,DKK,DK,Svendborg,GEA Scan-Vibro A/S,null,NCE
+Tianjin-FS,241,MPS-APAC,FHT,null,CNY,CN,Tianjin,GEA Food Solutions Quality Costs- Tianjin,Tianjin,APAC
+Tianjin-FT,211,MPS-APAC,FT,null,CNY,CN,Tianjin,GEA Farm Technology Quality Costs - Tianjin,Tianjin  ,APAC
+Tianjin-PEM,221,MPS-APAC,FHT,null,CNY,CN,Tianjin,Pavan China - reporting PEM prod.,Tianjin  ,APAC
+Tianjin-SFT,201,MPS-APAC,SFT,APAC,CNY,CN,Tianjin,GEA MechEquip. CN,Tianjin  ,APAC
+Torrebelvicino,803,FHT,FHT,BA-S,EUR,IT,Torrebelvicino,COMAS S.p.A.,Venetien,WE&MEA
+Ullerslev,305,FT,FT,AD,DKK,DK,Ullerslev,GEA Farm Tech. Muller,null,NCE
+Uzzano S.Lucia - Montoni,703,FHT,FHT,Pavan,EUR,IT,Uzzano S.Lucia - Montoni,Pavan S.p.A (Uzzano - S.Lucia),Toskana,WE&MEA
+Uzzano Torricchio - Stiavelli,702,FHT,FHT,Pavan,EUR,IT,Uzzano Torricchio - Stiavelli,Pavan S.p.A (Uzzano Torricchio),Toskana,WE&MEA
+Vadodara-FHT,821,MPS-APAC,FHT,BA-S,INR,IN,Vadodara,GEA Pharma Systems (India)- reporting,Vadodara  ,APAC
+Vadodara-LPT,841,MPS-APAC,LPT,null,INR,IN,"Vadodara, Gujarat",GEA Pharma Systems (India)- reporting,Vadodara  ,APAC
+Wallau,308,FHT,FHT,AD,EUR,DE,Wallau,GEA FS Wallau,Hessen,DACH
+Weert,309,FHT,FHT,AD,EUR,NL,Weert,GEA Food Sol. Weert,Limburg,NCE
+Wommelgem,814,FHT,FHT,BA-S,EUR,BE,Wommelgem,GEA Process Engineering NV Report,null,NCE
+York,833,HRT,HRT,BA-S,USD,US,York,GEA Refrigeration North America Inc.,Pennsylvania,NAM
