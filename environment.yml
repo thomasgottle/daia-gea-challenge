@@ -1,0 +1,11 @@
+name: daia
+channels:
+  - defaults
+dependencies:
+  - python=3.13
+  - pyspark
+  - scikit-learn
+  - pandas
+  - matplotlib
+  - numpy
+prefix: /opt/anaconda3/envs/daia

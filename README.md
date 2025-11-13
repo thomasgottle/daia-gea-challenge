@@ -33,22 +33,39 @@ _Add/Change [badges](https://github.com/Ileriayo/markdown-badges) if necessary._
 
 
 ## Getting started
-1. _tbd_
+
+### 1. Clone the repository
+
+Within your filesystem, navigate to the directory where you want the project to be stored and run:
+```bash
+git clone https://github.com/thomasgottle/daia-gea-challenge.git
+cd daia-gea-challenge
+```
+
+### 2. Environment Setup
+
+This project uses a Conda environment defined in `environment.yml`.
+
+```bash
+conda env create -f environment.yml
+conda activate daia
+```
+
+### 3. _tbd_
 ```bash
 python tbd
 source tbd
 pip tbd   # or: tbd
 ```
-2. _tbd_
-3. _tbd_
-
 
 
 ## Structure
-- `data`: _tbd_
-- `docs`: _tbd_; figures, tablets, etc.
-- `notebooks`: _tbd_
-- `scripts`: _tbd_
+- `data`: Contains all the data 
+  - provided by GEA,
+  - as well as any processed data generated during the analysis.
+- `docs`: Contains PowerPoints, Excel Files, figures, tables, etc.
+- `notebooks`: Contains all the notebooks provided by GEA
+- `scripts`: Contains basic 'scratch'-like scripts for basic data processing, analysis, and visualization.
 - `src`: _tbd_
 - `tests`: _tbd_
 
