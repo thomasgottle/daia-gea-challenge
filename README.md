@@ -1,15 +1,14 @@
 # GEA Challenge - Data Analytics in Applications - Winter Term 2025/26
 This project was developed as part of the GEA Challenge – Winter Term 2025/26 at TUM (Technical University of Munich). The goal is to ...
  - _tbd_
- - _tbd_
- - _tbd_
+   - _tbd_
 
 
 ## Introduction
 _< insert descriptive text here >_ 
 
 
-## Requirements / Tech Stack
+## Tech Stack
 _Add/Change [badges](https://github.com/Ileriayo/markdown-badges) if necessary._
 
 ![macOS](https://img.shields.io/badge/mac%20os-000000?style=for-the-badge&logo=apple&logoColor=white)
@@ -34,32 +33,105 @@ _Add/Change [badges](https://github.com/Ileriayo/markdown-badges) if necessary._
 
 ## Getting started
 
-### 1. Clone the repository
+### Prerequisites
+
+Before setting up the project, make sure the following tools are installed on your system. These instructions cover **Windows**, **macOS**, and **Linux**.
+
+#### A) Git
+
+Git is required for cloning the repository and contributing via branches.
+
+**Install Git**
+- MacOS: Install via Homebrew: `brew install git`
+- Windows: https://gitforwindows.org
+- Linux (Debian/Ubuntu): `sudo apt install git`
+
+**Configure Git (recommended)**
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "your.email@example.com"
+````
+#### B) Anaconda Navigator
+
+Anaconda is a popular distribution for Python and R, especially for data science and machine learning tasks. It comes with a package manager called `conda` that simplifies package management and environment setup.
+
+Check the following link for detailed instructions on how to install Anaconda Navigator on your operating system:
+https://www.anaconda.com/products/navigator
+
+After installation, make sure Conda is initialized for your shell:
+```bash
+conda init <your-shell> # e.g., bash, zsh, powershell, etc.
+```
+
+#### C) Python 3.13 
+
+Python is usually managed through Conda, so a separate system installation is not required. 
+To check your Conda Python version, run:
+```bash
+python --version
+```
+
+#### D) A code editor of your preference, e.g., 
+
+ - [PyCharm](https://www.jetbrains.com/pycharm/) (Pro version accessible through TUM)
+ - [VSCode](https://code.visualstudio.com/) (Free and very popular)
+ - [Windsurf](https://windsurf.dev/) (Free and comes with AI assistance)
+
+#### E) 
+_tbd_
+
+### 1) Clone the repository
 
 Within your filesystem, navigate to the directory where you want the project to be stored and run:
 ```bash
 git clone https://github.com/thomasgottle/daia-gea-challenge.git
+
 cd daia-gea-challenge
 ```
 
 ### 2. Environment Setup
 
-This project uses a Conda environment defined in `environment.yml`.
+This project uses a Conda environment defined in `environment.yml`. Update it with the following commands:
 
 ```bash
 conda env create -f environment.yml
+
 conda activate daia
 ```
 
-### 3. _tbd_
+### 3. How to contribute
+
+After cloning the repository, follow these steps to make changes safely without touching `main` directly.
+
 ```bash
+# Within your filesystem, navigate into the repository folder
+cd daia-gea-challenge
+
+# Create and switch to your own branch, e.g., dev-<your-initials>
+git checkout -b <branch-name>
+
+# After making some changes to the repository, add your changes (all files or specific files)
+git add .                 # All the files (recommended)
+git add <file-or-folder>  # Specific file or folder
+
+# Commit your changes with a meaningful message
+git commit -m "<commit-message>"
+
+# Push your branch to the remote (required for pull request)
+git push -u origin <branch-name>  # When you push a new branch for the first time (sets an upstream)
+git push                          # For subsequent pushes
+```
+
+### 4. _tbd_
+```bash
+# This is just some placeholder code. Replace it with actual instructions later.
 python tbd
 source tbd
-pip tbd   # or: tbd
+pip tbd 
 ```
 
 
-## Structure
+## Repository Structure
 - `data`: Contains all the data 
   - provided by GEA,
   - as well as any processed data generated during the analysis.
