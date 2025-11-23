@@ -23,6 +23,7 @@ _Add/Change [badges](https://github.com/Ileriayo/markdown-badges) if necessary._
 ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=for-the-badge&logo=scikit-learn&logoColor=white)
 ![Matplotlib](https://img.shields.io/badge/Matplotlib-%23ffffff.svg?style=for-the-badge&logo=Matplotlib&logoColor=black)
+![Streamlit](https://img.shields.io/badge/Streamlit-%23FE4B4B.svg?style=for-the-badge&logo=streamlit&logoColor=white)
 
 ![PyCharm](https://img.shields.io/badge/pycharm-143?style=for-the-badge&logo=pycharm&logoColor=black&color=black&labelColor=green)
 ![Anaconda](https://img.shields.io/badge/Anaconda-%2344A833.svg?style=for-the-badge&logo=anaconda&logoColor=white)
@@ -30,10 +31,11 @@ _Add/Change [badges](https://github.com/Ileriayo/markdown-badges) if necessary._
 ![Azure](https://img.shields.io/badge/azure-%230072C6.svg?style=for-the-badge&logo=microsoftazure&logoColor=white)
 ![Jupyter Notebook](https://img.shields.io/badge/jupyter-%23FA0F00.svg?style=for-the-badge&logo=jupyter&logoColor=white)
 
+![Status](https://img.shields.io/badge/status-in%20development-yellow)
 
 ## Getting started
 
-### Prerequisites
+### 0) Prerequisites
 
 Before setting up the project, make sure the following tools are installed on your system. These instructions cover **Windows**, **macOS**, and **Linux**.
 
@@ -122,13 +124,45 @@ git push -u origin <branch-name>  # When you push a new branch for the first tim
 git push                          # For subsequent pushes
 ```
 
-### 4. _tbd_
-```bash
-# This is just some placeholder code. Replace it with actual instructions later.
-python tbd
-source tbd
-pip tbd 
+## Running the Streamlit App
+
+The project includes an interactive Streamlit application located in the `streamlit/` directory. Streamlit allows you to build data-driven web interfaces in pure Python with minimal setup.
+
+### What is Streamlit?
+
+Streamlit is an open-source Python framework designed for quickly building and sharing data apps.  
+Key features:
+- Write apps using pure Python (no HTML/CSS/JS required)
+- Live reload every time you change your script
+- Built-in components like charts, tables, file uploaders, filters, and layout tools
+- Perfect for prototyping dashboards, data analysis workflows, or lightweight UIs
+
+> See also: Official Streamlit [Documentation](https://docs.streamlit.io/)
+
+
+### How to start the Streamlit App
+
+1. Ensure the provided Conda environment is activated:
+   ```bash
+   conda activate daia
+   ```
+
+2. Navigate to the project’s root directory:
+   ```bash
+   cd daia-gea-challenge
+   ```
+
+3. Start the Streamlit app:
+   ```bash
+   streamlit run streamlit/gea-app.py
+   ```
+
+After running the command, your default browser will open the app automatically at:
 ```
+http://localhost:8501
+```
+
+If it does not open automatically, simply visit the link manually.
 
 
 ## Repository Structure
