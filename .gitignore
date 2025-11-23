@@ -15,3 +15,7 @@ logs/
 
 # Ignore placeholder '.gitkeep' files
 .gitkeep
+
+# Java manifest files
+**/manifest.mf
+**/MANIFEST.MF
