@@ -173,6 +173,7 @@ If it does not open automatically, simply visit the link manually.
 - `notebooks`: Contains all the notebooks provided by GEA
 - `scripts`: Contains basic 'scratch'-like scripts for basic data processing, analysis, and visualization.
 - `src`: _tbd_
+- `streamlit`: Contains the Streamlit application code.
 - `tests`: _tbd_
 
 
