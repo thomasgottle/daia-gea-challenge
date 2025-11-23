@@ -31,6 +31,7 @@ _Add/Change [badges](https://github.com/Ileriayo/markdown-badges) if necessary._
 ![Azure](https://img.shields.io/badge/azure-%230072C6.svg?style=for-the-badge&logo=microsoftazure&logoColor=white)
 ![Jupyter Notebook](https://img.shields.io/badge/jupyter-%23FA0F00.svg?style=for-the-badge&logo=jupyter&logoColor=white)
 
+![Status](https://img.shields.io/badge/status-in%20development-yellow)
 
 ## Getting started
 
@@ -136,7 +137,8 @@ Key features:
 - Built-in components like charts, tables, file uploaders, filters, and layout tools
 - Perfect for prototyping dashboards, data analysis workflows, or lightweight UIs
 
-Official documentation: https://streamlit.io
+> See also: Official Streamlit [Documentation](https://docs.streamlit.io/)
+
 
 ### How to start the Streamlit App
 
