@@ -55,59 +55,35 @@ renamed_columns = {
     "L4_Manufacturing": "ManufacturingSection",
     "ReportST": "ReportStatus",
 
-    # Workforce & Personnel Metrics
-    "KFGDe_HpSh": "HoursPerShift",
+    # 1) Workforce and attendance
+    "KFPHe_Book": "BookedHours",
     "KFGDe_FTEs": "FullTimeEquivalents",
-    "KFGDe_Days": "WorkingDays",
     "KFAHc_ThAt": "TheoreticalAttendance",
     "KFAHc_norAtte": "NormalAttendance",
     "KFAHc_ownAtte": "OwnAttendance",
-    "KFAHc_Atte": "Attendance",
-    "KFAHc_FlxH": "FlexibleHours",
-    "KFAHc_Effi": "Efficiency",
-    "KFAHc_FlxP": "FlexibilityPercentage",
-    "KFAHc_SicP": "SickPercentage",
-    "KFPHc_BvP": "BookedVsPlan",
-    "KFPHc_UvP": "UsedVsPlan",
-    "KFPHc_UvM": "UsedVsMax",
-    "KFAHc_Temps": "TemporaryWorkers",
-    "KFAHe_Vaca": "VacationHours",
     "KFAHe_Sick": "SickLeaveHours",
-    "KFAHe_Boro": "ShiftedHours",
+    "KFAHe_Vaca": "VacationHours",
     "KFAHe_Over": "OvertimeHours",
+    "KFAHe_Boro": "ShiftToFromOtherDepartment",
     "KFAHe_Hire": "HiredPersonnelHours",
-    "KFPHe_Book": "BookedHours",
-    "KFPHe_PrPl": "PreviousPlanHours",
+    "KFAHc_Temps": "TemporaryWorkers",
+    "KFGDe_Days": "WorkingDays",
+    "KFPHe_Budg": "BudgetedHours",
     "KFPHe_Outs": "OutsourcedHours",
 
-    # Production & Capacity Metrics
-    "KFPOe_Prod": "UnitsProduced",
-    "KFPOe_Time": "UnitsOnTime",
-    "KFPOc_Prod": "ProducedUnitsCost",
-
-    # Financial & Cost Metrics
-    "KFPOc_CDPP": "CostPerProducedPiece",
-    "KFPCc_HrCa": "HourlyCostAbsorption",
-    "KFPCc_MC_h": "MaterialCostPerHour",
-    "KFPCc_Pe_h": "PersonnelCostPerHour",
-    "KFPCc_Pe_a": "PersonnelCostPerAbsorption",
+    # 2) Cost structure
     "KFPCe_CCCo": "CostCenterCost",
-    "KFPCe_CoAb": "CostAbsorption",
     "KFPCe_PerC": "PersonnelCost",
     "KFPCe_Depr": "DepreciationCost",
     "KFPCe_EneC": "EnergyCost",
-    "KFPCc_CoAb": "CostAbsorptionCalculated",
     "KFGDe_CoWs": "ContingentWorkforceCost",
-    "KFPCe_HrAp": "HourlyAppliedCost",
-    "KFPCe_MatC": "MaterialCost",
-    "KFPCe_Perf": "Performance",
+    "KFPCe_CWfd": "ContingentWorkforceDirectCost",
+    "KFPCe_OsSd": "OutsourcedServicesDirectCost",
 
-    # Quality & Reliability Metrics
-    "KFQHc_SuDP": "SupplierDefectPercentage",
-    "KFQHc_SCvD": "ScrapConversionDefect",
-    "KFQHc_WCvS": "WarrantyCostVsSales",
-    "KFQHc_QCvS": "QualityCostVsSales"
+    # 3) Production related
+    "KFPOe_Prod": "UnitsProduced",
 }
+
 
 df_structured = df_structured.rename(columns=renamed_columns)
 
@@ -267,6 +243,39 @@ all_known_plants = active_plants | inactive_plants
 unknown_plants = (
     set(df_structured["PlantName"].unique()) - all_known_plants
 )
+
+#save data for layer 2, 3 and 4
+
+# --- 2.8) Split active plants by LayerLevel ---
+
+# Ensure LayerLevel is numeric (defensive)
+df_structured_active["LayerLevel"] = pd.to_numeric(
+    df_structured_active["LayerLevel"], errors="coerce"
+)
+
+# Create layer-specific subsets
+df_active_layer_2 = df_structured_active[
+    df_structured_active["LayerLevel"] == 2
+].copy()
+
+df_active_layer_3 = df_structured_active[
+    df_structured_active["LayerLevel"] == 3
+].copy()
+
+df_active_layer_4 = df_structured_active[
+    df_structured_active["LayerLevel"] == 4
+].copy()
+
+# --- 2.9) Save active plant datasets by layer ---
+
+active_layer_2_path = curated_dir / "gpr_ppr_structured_active_layer_2.parquet"
+active_layer_3_path = curated_dir / "gpr_ppr_structured_active_layer_3.parquet"
+active_layer_4_path = curated_dir / "gpr_ppr_structured_active_layer_4.parquet"
+
+df_active_layer_2.to_parquet(active_layer_2_path, index=False)
+df_active_layer_3.to_parquet(active_layer_3_path, index=False)
+df_active_layer_4.to_parquet(active_layer_4_path, index=False)
+
 
 print("Not classified plants:")
 print(sorted(unknown_plants))
