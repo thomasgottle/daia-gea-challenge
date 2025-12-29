@@ -45,7 +45,7 @@ analysis_vars = [
     "UnitsProduced",
 ]
 
-# Nur relevante Spalten behalten
+# Only keep relevant columns
 cols_needed = ["PlantName"] + analysis_vars
 df_miss = df_curated[cols_needed].copy()
 

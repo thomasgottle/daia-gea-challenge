@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 
 #Path to CSV file
 CURRENT_FILE = Path(__file__).resolve()
-PROJECT_ROOT = CURRENT_FILE.parents[2]
+PROJECT_ROOT = CURRENT_FILE.parents[3]
 DATA_DIR = PROJECT_ROOT / "data"
 csv_path = DATA_DIR / "01_source_raw" / "gp_perfman_lab.raw.gpr_ppr_raw.csv"
 
