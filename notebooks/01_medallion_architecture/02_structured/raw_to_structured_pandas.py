@@ -97,6 +97,11 @@ double_cols = [
 
     "KFPOe_Prod",
 
+    "KFAHc_Atte",
+    "KFAHc_Effi",
+    "KFAHc_FlxP",
+    "KFAHc_SicP",
+
     # --- weiterhin auskommentiert ---
     #"KFPHe_PrPl",
     #"KFPHe_Maxi",
@@ -120,11 +125,6 @@ double_cols = [
     #"KFPHe_PrPl_5",
     #"KFPHe_PrPl_6",
     #"KFQHe_Sale",
-    #"KFAHc_Atte",
-    #"KFAHc_FlxH",
-    #"KFAHc_Effi",
-    #"KFAHc_FlxP",
-    #"KFAHc_SicP",
     #"KFPHc_BvP",
     #"KFPHc_UvP",
     #"KFPHc_UvM",

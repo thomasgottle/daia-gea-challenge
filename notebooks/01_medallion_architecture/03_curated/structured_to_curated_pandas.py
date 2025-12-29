@@ -1,9 +1,14 @@
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
 import os
 from pathlib import Path
 
+"""
+Summary of code:
+1. Structured dataset is loaded
+2. Structured dataset is preprocessed and transformed (Columns are renamed, canonical naming is ensured, column for plant status is added, dataset is divided to layers)
+3. Curated dataset is saved
+"""
 
 #-------------------------------------------------
 # 1. Access Data
@@ -76,12 +81,18 @@ renamed_columns = {
     "KFPCe_PerC": "PersonnelCost",
     "KFPCe_Depr": "DepreciationCost",
     "KFPCe_EneC": "EnergyCost",
-    "KFGDe_CoWs": "ContingentWorkforceCost",
-    "KFPCe_CWfd": "ContingentWorkforceDirectCost",
+    "KFGDe_CoWs": "CostOfWorkforce",
+    "KFPCe_CWfd": "CostOfWorkforceFactorized",
     "KFPCe_OsSd": "OutsourcedServicesDirectCost",
 
     # 3) Production related
     "KFPOe_Prod": "UnitsProduced",
+
+    # 4) KPIs
+    "KFAHc_Atte": "Attendance(h)",
+    "KFAHc_Effi": "EfficiencyOfAttendance(%)",
+    "KFAHc_FlxP": "Flexibility(%)",
+    "KFAHc_SicP": "SickLeave(%)",
 }
 
 
@@ -129,7 +140,7 @@ df_structured["PlantName"] = (
     .replace(plant_name_mapping)
 )
 
-# --- 2.7) Structuring in active and inactive plants ---
+# --- 2.5) Structuring in active and inactive plants ---
 
 active_plants = {
     "Ahaus",
@@ -218,70 +229,53 @@ inactive_plants = {
     "ZA Cape Town",
 }
 
-#split datasets based on active and inactive plants
-df_structured_active = df_structured[
-    df_structured["PlantName"].isin(active_plants)
-].copy()
+# --- 2.6) Add PlantStatus column ---
 
-df_structured_inactive = df_structured[
-    df_structured["PlantName"].isin(inactive_plants)
-].copy()
+df_structured["PlantStatus"] = "unknown"
 
-#save dataset for plant analysis
-curated_dir = DATA_DIR / "03_curated"
-curated_dir.mkdir(parents=True, exist_ok=True)
+df_structured.loc[
+    df_structured["PlantName"].isin(active_plants),
+    "PlantStatus"
+] = "active"
 
-active_path = curated_dir / "gpr_ppr_structured_active.parquet"
-inactive_path = curated_dir / "gpr_ppr_structured_inactive.parquet"
+df_structured.loc[
+    df_structured["PlantName"].isin(inactive_plants),
+    "PlantStatus"
+] = "inactive"
 
-df_structured_active.to_parquet(active_path, index=False)
-df_structured_inactive.to_parquet(inactive_path, index=False)
-
-#check whether split was performed correctly
-all_known_plants = active_plants | inactive_plants
-
-unknown_plants = (
-    set(df_structured["PlantName"].unique()) - all_known_plants
-)
+overlap_plants = active_plants & inactive_plants
+print("Plants classified as both active and inactive:", overlap_plants)
 
 #save data for layer 2, 3 and 4
 
-# --- 2.8) Split active plants by LayerLevel ---
+# --- 2.7) Split dataset by LayerLevel ---
 
 # Ensure LayerLevel is numeric (defensive)
-df_structured_active["LayerLevel"] = pd.to_numeric(
-    df_structured_active["LayerLevel"], errors="coerce"
+df_structured["LayerLevel"] = pd.to_numeric(
+    df_structured["LayerLevel"], errors="coerce"
 )
 
 # Create layer-specific subsets
-df_active_layer_2 = df_structured_active[
-    df_structured_active["LayerLevel"] == 2
+df_layer_2 = df_structured[
+    df_structured["LayerLevel"] == 2
 ].copy()
 
-df_active_layer_3 = df_structured_active[
-    df_structured_active["LayerLevel"] == 3
+df_layer_3 = df_structured[
+    df_structured["LayerLevel"] == 3
 ].copy()
 
-df_active_layer_4 = df_structured_active[
-    df_structured_active["LayerLevel"] == 4
+df_layer_4 = df_structured[
+    df_structured["LayerLevel"] == 4
 ].copy()
 
-# --- 2.9) Save active plant datasets by layer ---
+#-------------------------------------------------
+# 3. Save of curated dataset
+#-------------------------------------------------
 
-active_layer_2_path = curated_dir / "gpr_ppr_structured_active_layer_2.parquet"
-active_layer_3_path = curated_dir / "gpr_ppr_structured_active_layer_3.parquet"
-active_layer_4_path = curated_dir / "gpr_ppr_structured_active_layer_4.parquet"
+layer_2_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_2.parquet"
+layer_3_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_3.parquet"
+layer_4_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4.parquet"
 
-df_active_layer_2.to_parquet(active_layer_2_path, index=False)
-df_active_layer_3.to_parquet(active_layer_3_path, index=False)
-df_active_layer_4.to_parquet(active_layer_4_path, index=False)
-
-
-print("Not classified plants:")
-print(sorted(unknown_plants))
-
-print("Rows in total:", len(df_structured))
-print("Rows active:", len(df_structured_active))
-print("Rows inactive:", len(df_structured_inactive))
-print("Sum:", len(df_structured_active) + len(df_structured_inactive))
-
+df_layer_2.to_parquet(layer_2_path, index=False)
+df_layer_3.to_parquet(layer_3_path, index=False)
+df_layer_4.to_parquet(layer_4_path, index=False)
