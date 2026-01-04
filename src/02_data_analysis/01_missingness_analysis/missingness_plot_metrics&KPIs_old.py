@@ -4,6 +4,10 @@ import matplotlib.pyplot as plt
 import os
 from pathlib import Path
 
+"""
+This notebook creates a missingness heatmap having the metrics & KPIs on the x-axis and the list of plants on the y-axis
+=> Aim: Figure out, which variables experience what degree of missingness for which plants
+"""
 #-------------------------------------------------
 # 1. Access Data
 #-------------------------------------------------
@@ -11,9 +15,16 @@ from pathlib import Path
 CURRENT_FILE = Path(__file__).resolve()
 PROJECT_ROOT = CURRENT_FILE.parents[3]
 DATA_DIR = PROJECT_ROOT / "data"
-file_path = DATA_DIR / "03_curated" / "gpr_ppr_structured_active_layer_4.parquet"
+file_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4.parquet"
 
 df_curated = pd.read_parquet(file_path)
+
+# Filter for ACTIVE plants only 
+df_curated = df_curated[df_curated["PlantStatus"] == "active"].copy()
+
+#-------------------------------------------------
+# 2. Create missingness heatmap 
+#-------------------------------------------------
 
 analysis_vars = [
     # Workforce and attendance
@@ -37,15 +48,21 @@ analysis_vars = [
     "PersonnelCost",
     "DepreciationCost",
     "EnergyCost",
-    "ContingentWorkforceCost",
-    "ContingentWorkforceDirectCost",
+    "CostOfWorkforce",
+    "CostOfWorkforceFactorized",
     "OutsourcedServicesDirectCost",
 
     # Production related
     "UnitsProduced",
+
+    #KPIs
+    "Attendance(h)",
+    "EfficiencyOfAttendance(%)",
+    "Flexibility(%)",
+    "SickLeave(%)"
 ]
 
-# Only keep relevant columns
+# Only keep relevant columns (metadata and structural removed)
 cols_needed = ["PlantName"] + analysis_vars
 df_miss = df_curated[cols_needed].copy()
 
@@ -55,11 +72,6 @@ missingness_by_plant = (
     .groupby("PlantName")
     .apply(lambda x: x.isna().mean() * 100)
 )
-
-# Optional: Standorte mit extrem wenigen Beobachtungen rausfiltern
-missingness_by_plant = missingness_by_plant.loc[
-    missingness_by_plant.notna().sum(axis=1) > 3
-]
 
 plt.figure(figsize=(18, 10))
 

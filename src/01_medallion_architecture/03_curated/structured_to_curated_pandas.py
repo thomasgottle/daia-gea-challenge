@@ -6,7 +6,8 @@ from pathlib import Path
 """
 Summary of code:
 1. Structured dataset is loaded
-2. Structured dataset is preprocessed and transformed (Columns are renamed, canonical naming is ensured, column for plant status is added, dataset is divided to layers)
+2. Structured dataset is preprocessed and transformed (Columns are renamed, canonical naming is ensured, column for plant status 
+   is added, dataset is divided to layers)
 3. Curated dataset is saved
 """
 
@@ -269,7 +270,7 @@ df_layer_4 = df_structured[
 ].copy()
 
 #-------------------------------------------------
-# 3. Save of curated dataset
+# 3. Save of curated dataset (layer level)
 #-------------------------------------------------
 
 layer_2_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_2.parquet"
