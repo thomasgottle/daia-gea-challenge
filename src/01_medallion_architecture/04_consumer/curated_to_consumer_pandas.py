@@ -135,7 +135,8 @@ else:
 # - apply the aggregations from layer 4 to layer 2 (another notebook might be necessary) => data imputation has to be done for this step
 
 
-
+df_l4_active.to_parquet(output_path, index=False)
+print(f"✅ Success! Cleaned file saved to: {output_path}")
 """
 # ---------------------------------------------------------
 # 5. SAVE FINAL FILE
