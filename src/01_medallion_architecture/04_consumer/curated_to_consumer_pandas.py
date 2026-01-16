@@ -138,4 +138,10 @@ df_l4_active.to_parquet(output_path, index=False)
 # - calculate missing KPIs (done)
 # - drop column budgeted hours (done)
 # - do all missing necessary steps from "curated to consumer"
+<<<<<<< src/01_medallion_architecture/04_consumer/curated_to_consumer_pandas.py
 # - apply the aggregations from layer 4 to layer 2 (another notebook might be necessary) => data imputation has to be done for this step
+=======
+# - apply the aggregations from layer 4 to layer 2 (another notebook might be necessary) => data imputation has to be done for this step
+
+
+
