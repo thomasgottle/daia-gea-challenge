@@ -20,7 +20,7 @@ DATA_DIR = PROJECT_ROOT / "data"
 input_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4.parquet"
 
 # OUTPUT PATH (As requested)
-output_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4_clean.parquet"
+output_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4_analytics_clean.parquet"
 
 df_l4 = pd.read_parquet(input_path)
 
@@ -40,11 +40,11 @@ print(f"Data Loaded. Active Rows: {len(df_l4_active)}")
 # We DO NOT touch these columns.
 
 cols_to_keep_signed = [
-    "OvertimeHours",  # 11 % negative (Time off in lieu)
-    "ShiftedHours",  # 15 % negative (Shift swapping)
-    "FlexibilityPercentage",  # 8 % negative (Derived from Flex hours)
-    "VacationHours",  # 79 % negative
-    "SickLeaveHours"  # 65 % negative
+    "OvertimeHours",  
+    "ShiftedHours",  
+    "FlexibilityPercentage",  
+    "VacationHours",  
+    "SickLeaveHours"  
 ]
 # (No code needed here, just listing for documentation)
 
@@ -126,21 +126,22 @@ if "BudgetedHours" in df_l4_active.columns:
 else:
     print("Column 'BudgetedHours' not found – nothing to drop.")
 
+# ---------------------------------------------------------
+# 5. SAVE FINAL FILE
+# ---------------------------------------------------------
+df_l4_active.to_parquet(output_path, index=False)
+
+
 
 # TODO:
 # - check whether all metrics/KPIs are included in the rule application (done)
 # - calculate missing KPIs (done)
 # - drop column budgeted hours (done)
 # - do all missing necessary steps from "curated to consumer"
+<<<<<<< src/01_medallion_architecture/04_consumer/curated_to_consumer_pandas.py
+# - apply the aggregations from layer 4 to layer 2 (another notebook might be necessary) => data imputation has to be done for this step
+=======
 # - apply the aggregations from layer 4 to layer 2 (another notebook might be necessary) => data imputation has to be done for this step
 
 
-df_l4_active.to_parquet(output_path, index=False)
-print(f"✅ Success! Cleaned file saved to: {output_path}")
-"""
-# ---------------------------------------------------------
-# 5. SAVE FINAL FILE
-# ---------------------------------------------------------
-df_l4_active.to_parquet(output_path, index=False)
-print(f"✅ Success! Cleaned file saved to: {output_path}")
-"""
+
