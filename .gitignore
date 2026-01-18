@@ -13,9 +13,6 @@ logs/
 # MacOS system files
 .DS_Store
 
-# Ignore placeholder '.gitkeep' files
-.gitkeep
-
 # Java manifest files
 **/manifest.mf
 **/MANIFEST.MF
