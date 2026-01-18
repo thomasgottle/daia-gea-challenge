@@ -20,7 +20,8 @@ DATA_DIR = PROJECT_ROOT / "data"
 input_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4.parquet"
 
 # OUTPUT PATH (As requested)
-output_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4_analytics_clean.parquet"
+# output_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4_analytics_clean.parquet"
+output_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4_clean.parquet"
 
 df_l4 = pd.read_parquet(input_path)
 
