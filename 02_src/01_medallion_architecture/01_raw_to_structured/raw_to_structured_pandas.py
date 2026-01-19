@@ -3,12 +3,22 @@ import numpy as np
 import os
 from pathlib import Path
 
-#--- 1) Import raw data file ---
+"""
+Summary of code:
+1. Raw csv file is loaded from folder "01_data/01_source_raw"
+2. Data types for columns are added and columns due to our focus are selected
+3. The missing values of some (but not all) KPIs from our approach are filled with zero. We took that as an assumption from the GEA input.
+4. The structured file is saved the .parquet format in the folder "01_data/02_structured"
+"""
+
+#-------------------------------------------------
+# 1. Access Data
+#-------------------------------------------------
 
 #Path to CSV file
 CURRENT_FILE = Path(__file__).resolve()
 PROJECT_ROOT = CURRENT_FILE.parents[3]
-DATA_DIR = PROJECT_ROOT / "data"
+DATA_DIR = PROJECT_ROOT / "01_data"
 csv_path = DATA_DIR / "01_source_raw" / "gp_perfman_lab.raw.gpr_ppr_raw.csv"
 
 #Read in CSV file and separate columns
@@ -19,8 +29,9 @@ df_raw = pd.read_csv(
         header = 0,
         encoding = "utf-8-sig"
 )
-
-#--- 2) Select and change column type ---
+#-------------------------------------------------
+# 2. Change column type and select metrics/KPIs
+#-------------------------------------------------
 
 # Defines the types and drops the columns which are commented
 string_cols = [
@@ -71,7 +82,7 @@ double_cols = [
     #"KFGDe_Mach",
     #"KFGDe_HpSh",
 
-    # --- AKTIV (Hashtag entfernt) ---
+    # --- KPIs & metrics of our focus ---
     "KFPHe_Book",
     "KFGDe_FTEs",
     "KFAHc_ThAt",
@@ -102,7 +113,7 @@ double_cols = [
     "KFAHc_FlxP",
     "KFAHc_SicP",
 
-    # --- weiterhin auskommentiert ---
+    # --- further removed KPIs & metrics ---
     #"KFPHe_PrPl",
     #"KFPHe_Maxi",
     #"KFPOe_Time",
@@ -186,6 +197,10 @@ for c in timestamp_cols:
 for c in string_cols:
     df_raw[c] = df_raw[c].astype("string")
 
+#-------------------------------------------------
+# 3. Fill missing values for those metrics with zero (Input GEA)
+#-------------------------------------------------
+
 fill_zero_cols = [
     "KFAHe_Vaca", "KFAHe_Sick", "KFAHe_Boro",
     "KFAHe_Over", "KFAHe_Hire",
@@ -201,7 +216,9 @@ fill_zero_cols = [
 fill_zero_cols = [c for c in fill_zero_cols if c in df_raw.columns]
 df_raw[fill_zero_cols] = df_raw[fill_zero_cols].fillna(0)
 
-# --- 3) Export structured file ---
+#-------------------------------------------------
+# 4. Export the structured file in .parquet format (high loading speed)
+#-------------------------------------------------
 
 output_dir = DATA_DIR / "02_structured"
 output_dir.mkdir(parents=True, exist_ok=True)
