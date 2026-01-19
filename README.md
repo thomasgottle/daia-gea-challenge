@@ -33,6 +33,9 @@ _Add/Change [badges](https://github.com/Ileriayo/markdown-badges) if necessary._
 
 ![Status](https://img.shields.io/badge/status-in%20development-yellow)
 
+The project is implemented in Python and relies on Pandas, NumPy, and PyArrow
+for data processing and Parquet file handling.
+
 ## Getting started
 
 ### 0) Prerequisites
@@ -65,13 +68,14 @@ After installation, make sure Conda is initialized for your shell:
 conda init <your-shell> # e.g., bash, zsh, powershell, etc.
 ```
 
-#### C) Python 3.13 
+#### C) Python
 
-Python is usually managed through Conda, so a separate system installation is not required. 
-To check your Conda Python version, run:
+Python is managed via Conda.  
+The provided environment supports Python versions >= 3.9.
+
+To check your Python version, run:
 ```bash
 python --version
-```
 
 #### D) A code editor of your preference, e.g., 
 
@@ -93,7 +97,9 @@ cd daia-gea-challenge
 
 ### 2. Environment Setup
 
-This project uses a Conda environment defined in `environment.yml`. Update it with the following commands:
+This project uses a Conda environment defined in `environment.yml`. 
+The environment specifies compatible library versions to ensure reproducibility
+and Parquet file compatibility. Update it with the following commands:
 
 ```bash
 conda env create -f environment.yml

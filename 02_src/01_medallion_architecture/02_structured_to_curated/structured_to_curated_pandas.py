@@ -5,10 +5,10 @@ from pathlib import Path
 
 """
 Summary of code:
-1. Structured dataset is loaded
+1. Structured dataset is loaded from folder "01_data/02_structured"
 2. Structured dataset is preprocessed and transformed (Columns are renamed, canonical naming is ensured, column for plant status 
    is added, dataset is divided to layers)
-3. Curated dataset is saved
+3. Curated dataset is saved to folder "01_data/03_curated"
 """
 
 #-------------------------------------------------
@@ -16,7 +16,7 @@ Summary of code:
 #-------------------------------------------------
 CURRENT_FILE = Path(__file__).resolve()
 PROJECT_ROOT = CURRENT_FILE.parents[3]   
-DATA_DIR = PROJECT_ROOT / "data"
+DATA_DIR = PROJECT_ROOT / "01_data"
 structured_path = DATA_DIR / "02_structured" / "gpr_ppr_structured.parquet"
 df_structured = pd.read_parquet(structured_path)
 
@@ -99,10 +99,10 @@ renamed_columns = {
 
 df_structured = df_structured.rename(columns=renamed_columns)
 
-# --- 2.3) Save Dataset for plant name analysis ---
+# --- 2.3) An interim dataset is saved for plant name analysis ---
 
 #save curated datasets
-target_dir = PROJECT_ROOT / "notebooks" / "02_data_analysis" / "02_name_analysis"
+target_dir = PROJECT_ROOT / "02_src" / "02_data_analysis" / "02_name_analysis"
 target_dir.mkdir(parents=True, exist_ok=True)
 plant_analysis_path = target_dir / "dataset_no_canonical_names.parquet"
 

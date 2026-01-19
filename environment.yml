@@ -1,12 +1,13 @@
 name: daia
 channels:
-  - defaults
+  - conda-forge
 dependencies:
-  - python=3.13
+  - python>=3.9,<3.13
+  - pandas>=2.0
+  - numpy>=1.24
+  - pyarrow>=21.0.0
   - pyspark
   - scikit-learn
-  - pandas
   - matplotlib
-  - numpy
   - streamlit
-prefix: /opt/anaconda3/envs/daia
+  - pip
