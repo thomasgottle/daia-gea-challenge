@@ -7,6 +7,9 @@ import argparse
 Data forecasting
 => file can be run by command:
 python 02_src/03_data_forecasting/data_forecasting.py --plant <name_of_plant> --year <year> --month <month> 
+
+ToDo: Plotten it matplotlib => Tabelle
+- nur metriken forecasten, aber nicht die KPIs. KPIs dann aus den Metriken berechnen.
 """
 
 # ---------------------------------------------------------
@@ -149,7 +152,7 @@ if months_ahead <= 0:
 # 3. FORECASTING
 # ---------------------------------------------------------
 
-kpis_and_metrics = [
+metrics = [
     # 1) Workforce and attendance
     "BookedHours",
     "FullTimeEquivalents",
@@ -178,7 +181,9 @@ kpis_and_metrics = [
     # 3) Production related
     "UnitsProduced",
 
-    # 4) KPIs
+]
+
+kpis = [
     "Attendance_h",
     "EfficiencyOfAttendance_pct",
     "Flexibility_pct",
@@ -271,20 +276,19 @@ if months_ahead <= 0:
 
 #lamda values can be adjusted
 lambda1 = 0.5
-lambda2 = 0.5
 
 forecast_results = {}
 
-for kpi in kpis_and_metrics:
+for metric in metrics:
 
-    if kpi not in df_plant.columns:
-        forecast_results[kpi] = np.nan
+    if metric not in df_plant.columns:
+        forecast_results[metric] = np.nan
         continue
 
-    series = df_plant[kpi].dropna()
+    series = df_plant[metric].dropna()
 
     if len(series) < 24:
-        forecast_results[kpi] = np.nan
+        forecast_results[metric] = np.nan
         continue
 
     # --- Trend (last 24 months)
@@ -298,7 +302,7 @@ for kpi in kpis_and_metrics:
     same_month_last_year = df_plant[
         (df_plant["Period_Year"] == year - 1) &
         (df_plant["Period_Month"] == target_month_int)
-    ][kpi]
+    ][metric]
 
     if same_month_last_year.empty:
         seasonal_value = np.nan
@@ -308,12 +312,12 @@ for kpi in kpis_and_metrics:
     # --- Linear combination
     forecast_value = (
         lambda1 * trend_forecast +
-        lambda2 * seasonal_value
+        (1 - lambda1) * seasonal_value
         if not np.isnan(seasonal_value)
         else trend_forecast
     )
 
-    forecast_results[kpi] = forecast_value
+    forecast_results[metric] = forecast_value
 
 # ---------------------------------------------------------
 # 3.5 Collect forecast results
