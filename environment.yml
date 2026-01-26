@@ -11,3 +11,4 @@ dependencies:
   - matplotlib
   - 06_streamlit
   - pip
+# seaborn?
