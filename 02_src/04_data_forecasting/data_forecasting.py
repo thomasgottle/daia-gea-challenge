@@ -23,7 +23,7 @@ Summary of code:
    - forecasted values are shown in HTML format
 
 => file can be run by command:
-python 02_src/03_data_forecasting/data_forecasting.py --plant <name_of_plant> --year <year> --month <month> 
+python 02_src/04_data_forecasting/data_forecasting.py --plant <name_of_plant> --year <year> --month <month> 
 """
 
 # ---------------------------------------------------------
@@ -533,12 +533,12 @@ html_content = f"""
 
 html_file.write_text(html_content, encoding="utf-8")
 
-print(f"\nForecast results HTML created:\n{html_file}")
+storage_dir_rel = Path("01_data") / "06_forecast_results"
+
+print(
+    f"\nForecast results HTML created:\n{html_file}"
+    f"\nStored in folder (from repository root):\n{storage_dir_rel}"
+)
 
 # Open automatically in browser
 webbrowser.open(html_file.as_uri())
-
-
-
-
-

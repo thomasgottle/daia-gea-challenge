@@ -4,11 +4,7 @@ import pandas as pd
 
 # Dataset paths
 DATASETS = {
-    "Plant": "data/gp_perfman_lab.cur.gpr_dim_plant.csv",
-    "Raw": "data/gp_perfman_lab.raw.gpr_ppr_raw.csv",
-    "KPIs": "data/gpr_dim_KPIs.csv",
-    "Layer 2": "data/layer2_clean.csv",
-    "Layer 4": "data/layer4_clean.csv",
+    "Forecast": "01_data/06_forecast_results/forecast_Ahaus_2026_08.csv",
 }
 
 
