@@ -160,7 +160,7 @@ Key features:
 
 3. Start the Streamlit app:
    ```bash
-   streamlit run streamlit/gea-app.py
+   06_streamlit run 06_streamlit/gea-app.py
    ```
 
 After running the command, your default browser will open the app automatically at:
@@ -324,7 +324,7 @@ git push                          # For subsequent pushes
 
 ## Running the Streamlit App
 
-The project includes an interactive Streamlit application located in the `streamlit/` directory. Streamlit allows you to build data-driven web interfaces in pure Python with minimal setup.
+The project includes an interactive Streamlit application located in the `06_streamlit/` directory. Streamlit allows you to build data-driven web interfaces in pure Python with minimal setup.
 
 ### What is Streamlit?
 
@@ -352,7 +352,7 @@ Key features:
 
 3. Start the Streamlit app:
    ```bash
-   streamlit run streamlit/gea-app.py
+   06_streamlit run 06_streamlit/gea-app.py
    ```
 
 After running the command, your default browser will open the app automatically at:
@@ -371,8 +371,8 @@ If it does not open automatically, simply visit the link manually.
 - `notebooks`: Contains all the notebooks provided by GEA
 - `scripts`: Contains basic 'scratch'-like scripts for basic data processing, analysis, and visualization.
 - `src`: _tbd_
-- `streamlit`: Contains the Streamlit application code.
-- `tests`: _tbd_
+- `06_streamlit`: Contains the Streamlit application code.
+- `05_tests`: _tbd_
 
 
 ## Troubleshooting
