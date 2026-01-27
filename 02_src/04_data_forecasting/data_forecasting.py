@@ -2,8 +2,6 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 import argparse
-import matplotlib.pyplot as plt
-from pathlib import Path
 import webbrowser
 
 """
@@ -12,7 +10,7 @@ TODO: Change forecasting to layer 2 perspective
 Summary of code:
 1. Imputed dataset is loaded from folder "01_data/05_imputed"
 2. Command line arguments are read and formats are checked
-3. Calculate forecasting results (layer 4)
+3. Calculate forecasting results (layer 2)
    - forecast values are calculated for the metrics
    - forecasted value = lambda * trend_value + (1 - lambda) * seasonal_value
    - future KPIs are calculated based on forecasted metrics
@@ -23,46 +21,33 @@ Summary of code:
    - forecasted values are shown in HTML format
 
 => file can be run by command:
-python 02_src/03_data_forecasting/data_forecasting.py --plant <name_of_plant> --year <year> --month <month> 
+python 02_src/04_data_forecasting/data_forecasting.py --plant <name_of_plant> --year <year> --month <month> 
 """
 
 # ---------------------------------------------------------
-# 1. Access data and transform dataset
+# 1. Access data and prepare dataset (Layer 2, imputed)
 # ---------------------------------------------------------
 CURRENT_FILE = Path(__file__).resolve()
 PROJECT_ROOT = CURRENT_FILE.parents[2]
 DATA_DIR = PROJECT_ROOT / "01_data"
 
-# Input: The cleaned file (from the previous cleaning step)
-input_path = DATA_DIR / "05_imputed" / "gpr_ppr_curated_layer_4_imputed.parquet"
-
+input_path = DATA_DIR / "05_imputed" / "gpr_ppr_layer_2_imputed.parquet"
 print(f"Loading data from: {input_path}")
+
 df_ready = pd.read_parquet(input_path)
 
-# ---------------------------------------------------------
-# 1.1 Active plants (derived from data)
-# ---------------------------------------------------------
-active_plants = set(
-    df_ready["PlantName"]
-    .dropna()
-    .unique()
-)
+# Ensure datetime alignment (single source of truth)
+df_ready["PeriodDate"] = pd.to_datetime(df_ready["PeriodDate"])
+df_ready["Period_Year"] = df_ready["PeriodDate"].dt.year
+df_ready["Period_Month"] = df_ready["PeriodDate"].dt.month
+
+# Active plants
+active_plants = set(df_ready["PlantName"].dropna().unique())
 
 # ---------------------------------------------------------
-# 1.2 Normalize Period column (YYYY/MM -> Year, Month)
+# 2. Command line arguments & validation
 # ---------------------------------------------------------
-
-df_ready["Period"] = df_ready["Period"].astype(str)
-
-# Extract year and month from Period (format: YYYY/MM)
-df_ready["Period_Year"] = df_ready["Period"].str.slice(0, 4).astype(int)
-df_ready["Period_Month"] = df_ready["Period"].str.slice(5, 7).astype(int)
-
-# ---------------------------------------------------------
-# 2. Command line arguments
-# ---------------------------------------------------------
-parser = argparse.ArgumentParser(description="KPI Forecasting for Production Plants")
-
+parser = argparse.ArgumentParser(description="Plant-level KPI Forecasting (Layer 2)")
 parser.add_argument("--plant", type=str, required=True)
 parser.add_argument("--year", type=int, required=True)
 parser.add_argument("--month", type=str, required=True)
@@ -73,311 +58,230 @@ plant = args.plant
 year = args.year
 month = args.month.capitalize()
 
-print("Forecast request received:")
-print(f"  Plant : {plant}")
-print(f"  Year  : {year}")
-print(f"  Month : {month}")
+MONTH_TO_INT = {
+    "January": 1, "February": 2, "March": 3, "April": 4,
+    "May": 5, "June": 6, "July": 7, "August": 8,
+    "September": 9, "October": 10, "November": 11, "December": 12,
+}
 
-# ---------------------------------------------------------
-# 2.1. Month validation -> check if month format is correct
-# ---------------------------------------------------------
-VALID_MONTHS = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-]
+if month not in MONTH_TO_INT:
+    raise ValueError("Month must be full English name (e.g. January).")
 
-if month not in VALID_MONTHS:
-    raise ValueError(
-        f"Invalid month '{args.month}'. "
-        "Please provide the month name in English (e.g. 'January', 'February'). "
-        f"Allowed values are: {', '.join(VALID_MONTHS)}."
-    )
-
-# ---------------------------------------------------------
-# 2.2 Year validation -> check if year to be forecasted is in the range of the next two years
-# ---------------------------------------------------------
-max_year_in_data = df_ready["Period_Year"].max()
-max_allowed_year = max_year_in_data + 2
-
-if year > max_allowed_year:
-    raise ValueError(
-        f"Invalid year {year}. "
-        f"Forecasting is only supported up to two years beyond the last available data year. "
-        f"Maximum allowed year is {max_allowed_year} "
-        f"(dataset ends in {max_year_in_data})."
-    )
-
-# ---------------------------------------------------------
-# 2.3 Plant validation -> check if plant, for which forecasting is performed, is contained in the dataset
-# ---------------------------------------------------------
 if plant not in active_plants:
-    raise ValueError(
-        f"Invalid plant '{plant}'. "
-        "The specified plant is not part of the active production plants. "
-        "Please provide a valid plant name from the active plant list."
-    )
+    raise ValueError(f"Plant '{plant}' not found in Layer-2 dataset.")
 
-# ---------------------------------------------------------
-# 2.4 Check for valid horizon -> Month and Year to be forecasted can't be more away than 2 years (or 24 month) from the last datapoint
-# ---------------------------------------------------------
+target_month_int = MONTH_TO_INT[month]
 
-# Filter data for the selected plant
+max_year_in_data = df_ready["Period_Year"].max()
+if year > max_year_in_data + 2:
+    raise ValueError("Forecasting limited to two years beyond last available data.")
+
+# Select plant history
 df_plant = (
     df_ready[df_ready["PlantName"] == plant]
     .sort_values(["Period_Year", "Period_Month"])
     .reset_index(drop=True)
 )
 
-# Determine last available year and month for this plant
-last_year_plant = df_plant["Period_Year"].max()
-last_month_plant = (
-    df_plant[df_plant["Period_Year"] == last_year_plant]["Period_Month"].max()
+last_year = int(df_plant["Period_Year"].max())
+last_month = int(
+    df_plant[df_plant["Period_Year"] == last_year]["Period_Month"].max()
 )
-
-MONTH_TO_INT = {
-    "January": 1, "February": 2, "March": 3, "April": 4,
-    "May": 5, "June": 6, "July": 7, "August": 8,
-    "September": 9, "October": 10, "November": 11, "December": 12,
-}
-target_month_int = MONTH_TO_INT[month]
 
 def months_between(y_last, m_last, y_target, m_target):
-    """
-    Calculates how much month lie between the last recorded datapoint and the datapoint to be forecasted
-    
-    :param y_last: year of the last datapoint in dataset
-    :param m_last: month of the last datapoint in dataset
-    :param y_target: year of the datapoint to be forecasted
-    :param m_target: month of the datapoint to be forecasted
-    """
     return (y_target - y_last) * 12 + (m_target - m_last)
 
+months_ahead = months_between(last_year, last_month, year, target_month_int)
 
-months_ahead = months_between(
-    last_year_plant,
-    last_month_plant,
-    year,
-    target_month_int
-)
-
-#horizon checks
-if months_ahead > 24:
+if months_ahead <= 0 or months_ahead > 24:
     raise ValueError(
-        f"Invalid forecast horizon for plant '{plant}'. "
-        f"Last available data is {last_year_plant}-{last_month_plant:02d}. "
-        "Forecasting is only allowed up to 24 months beyond the last available month."
-    )
-
-if months_ahead <= 0:
-    raise ValueError(
-        "Forecast target must be after the last available data point "
-        f"({last_year_plant}-{last_month_plant:02d})."
+        f"Invalid forecast horizon. Last data: {last_year}-{last_month:02d}. "
+        "Allowed: 1–24 months ahead."
     )
 
 # ---------------------------------------------------------
-# 3. FORECASTING
+# 3. Forecasting
 # ---------------------------------------------------------
 CATEGORY_MAP = {
     "Metadata": {
-        "PlantName", "Period_Year", "Period_Month", "VersionType",
-        "Currency", "LayerID", "LayerLevel",
-        "ProductionArea", "ManufacturingSection", "ReportStatus"
+        "PlantName",
+        "Period_Year",
+        "Period_Month",
+        "Currency",
+        "ProductionArea",
+        "PlantStatus"
     },
+
     "Workforce & Attendance": {
-        "BookedHours", "FullTimeEquivalents", "TheoreticalAttendance",
-        "NormalAttendance", "OwnAttendance", "SickLeaveHours",
-        "VacationHours", "OvertimeHours",
-        "ShiftToFromOtherDepartment", "HiredPersonnelHours",
-        "TemporaryWorkers", "WorkingDays",
-        "BudgetedHours", "OutsourcedHours"
+        "Sum_BookedHours_L4",
+        "Max_FTE_L4",
+        "Sum_TheoreticalAttendance_L4",
+        "Sum_NormalAttendance_L4",
+        "Sum_OwnAttendance_L4",
+        "Sum_SickLeaveHours_L4",
+        "Sum_VacationHours_L4",
+        "Sum_OvertimeHours_L4",
+        "Sum_ShiftToFromOtherDepartment_L4",
+        "Sum_HiredPersonnelHours_L4",
+        "Sum_TemporaryWorkers_L4",
+        "Avg_WorkingDays_L4",
+        "Sum_OutsourcedHours_L4"
     },
+
     "Cost Structure": {
-        "CostCenterCost", "PersonnelCost", "DepreciationCost",
-        "EnergyCost", "CostOfWorkforce",
-        "CostOfWorkforceFactorized",
-        "OutsourcedServicesDirectCost"
+        "Sum_CostCenterCost_L4",
+        "Sum_PersonnelCost_L4",
+        "Sum_DepreciationCost_L4",
+        "Sum_EnergyCost_L4",
+        "Sum_CostOfWorkforce_L4",
+        "Sum_CostOfWorkforceFactorized_L4",
+        "Sum_OutsourcedServicesDirectCost_L4"
     },
-    "Production": {"UnitsProduced"},
+
+    "Production": {
+        "Sum_UnitsProduced_L4"
+    },
+
     "KPIs": {
-        "Attendance_h", "EfficiencyOfAttendance_pct",
-        "Flexibility_pct", "SickLeave_pct",
-        "CostPerBookedHour", "HoursPerUnit"
+        "Attendance_h",
+        "EfficiencyOfAttendance_pct",
+        "Flexibility_pct",
+        "SickLeave_pct",
+        "CostPerBookedHour",
+        "HoursPerUnit"
     },
 }
 
-METRIC_CATEGORIES = [
-    "Workforce & Attendance",
-    "Cost Structure",
-    "Production",
-]
 
-METRICS = sorted(
-    set().union(*(CATEGORY_MAP[c] for c in METRIC_CATEGORIES))
-)
-
+METRIC_CATEGORIES = ["Workforce & Attendance", "Cost Structure", "Production"]
+METRICS = sorted(set().union(*(CATEGORY_MAP[c] for c in METRIC_CATEGORIES)))
 KPIS = sorted(CATEGORY_MAP["KPIs"])
 METADATA = sorted(CATEGORY_MAP["Metadata"])
 
-# ---------------------------------------------------------
-# 3.1 Helping functions
-# ---------------------------------------------------------
-
 def compute_monthly_trend(series: pd.Series) -> float:
-    """
-    Computes linear monthly trend using last 24 values.
-    """
     y = series.values
     x = np.arange(len(y))
     slope, _ = np.polyfit(x, y, 1)
     return slope
 
-# ---------------------------------------------------------
-# 3.2 Select data for respective production plant
-# ---------------------------------------------------------
-
-last_row = df_plant.iloc[-1]
-last_year = int(last_row["Period_Year"])
-last_month = int(last_row["Period_Month"])
-
-# ---------------------------------------------------------
-# 3.3 Perform forecasting for all metrics
-# ---------------------------------------------------------
-
-#lamda values can be adjusted
 lambda1 = 0.5
-
 forecast_results = {}
 
 for metric in METRICS:
-
     if metric not in df_plant.columns:
         forecast_results[metric] = np.nan
         continue
 
     series = df_plant[metric].dropna()
-
-    if len(series) < 24:
+    if len(series) < 12:
         forecast_results[metric] = np.nan
         continue
 
-    # --- Trend (last 24 months)
-    last_24 = series.iloc[-24:]
-    monthly_trend = compute_monthly_trend(last_24)
+    last_12 = series.iloc[-12:]
+    trend = compute_monthly_trend(last_12)
+    trend_forecast = last_12.iloc[-1] + months_ahead * trend
 
-    last_value = last_24.iloc[-1]
-    trend_forecast = last_value + months_ahead * monthly_trend
-
-    # --- last historic available value for the same calender month
-    same_month_series = df_plant[
-    (df_plant["Period_Month"] == target_month_int) &
-    (
-        (df_plant["Period_Year"] < year) |
-        (
-            (df_plant["Period_Year"] == year) &
-            (df_plant["Period_Month"] < target_month_int)
-        )
-    )
+    same_month_hist = df_plant[
+        (df_plant["Period_Month"] == target_month_int) &
+        (df_plant["Period_Year"] < year)
     ][metric]
 
-    if same_month_series.empty:
-        seasonal_value = np.nan
-    else:
-        seasonal_value = same_month_series.iloc[-1]
+    seasonal = same_month_hist.iloc[-1] if not same_month_hist.empty else np.nan
 
-    # --- Linear combination
-    forecast_value = (
-        lambda1 * trend_forecast +
-        (1 - lambda1) * seasonal_value
-        if not np.isnan(seasonal_value)
+    forecast_results[metric] = (
+        lambda1 * trend_forecast + (1 - lambda1) * seasonal
+        if not np.isnan(seasonal)
         else trend_forecast
     )
 
-    forecast_results[metric] = forecast_value
+df_forecast = pd.DataFrame({
+    "PlantName": [plant],
+    "Period_Year": [year],
+    "Period_Month": [target_month_int],
+    **forecast_results
+})
 
 # ---------------------------------------------------------
-# 3.4 Collect forecast results
+# 3.6 KPI recalculation on Layer 2 (using aggregated column names)
 # ---------------------------------------------------------
 
-df_forecast = pd.DataFrame(
-    {
-        "PlantName": [plant],
-        "Period_Year": [year],
-        "Period_Month": [target_month_int],
-        **forecast_results
-    }
-)
-
-# ---------------------------------------------------------
-# 3.5 Calculate KPIs from forecasted metrics
-# ---------------------------------------------------------
-
-df_forecast = df_forecast.copy()
-
-# --- Attendance (hours)
+# Attendance (hours)
 df_forecast["Attendance_h"] = (
-    df_forecast["NormalAttendance"]
-    + df_forecast["ShiftToFromOtherDepartment"]
-    + df_forecast["OvertimeHours"]
-    + df_forecast["HiredPersonnelHours"]
+    df_forecast["Sum_NormalAttendance_L4"]
+    + df_forecast["Sum_ShiftToFromOtherDepartment_L4"]
+    + df_forecast["Sum_OvertimeHours_L4"]
+    + df_forecast["Sum_HiredPersonnelHours_L4"]
 )
 
-# --- Sick leave percentage
+# Sick Leave (%)
 df_forecast["SickLeave_pct"] = np.where(
-    df_forecast["TheoreticalAttendance"] != 0,
-    df_forecast["SickLeaveHours"] / (-df_forecast["TheoreticalAttendance"]),
-    0.0
+    df_forecast["Sum_TheoreticalAttendance_L4"] > 0,
+    df_forecast["Sum_SickLeaveHours_L4"]
+    / df_forecast["Sum_TheoreticalAttendance_L4"],
+    np.nan
 )
 
-# --- Efficiency of attendance
+# Efficiency of Attendance (%)
 df_forecast["EfficiencyOfAttendance_pct"] = np.where(
-    df_forecast["Attendance_h"] != 0,
-    df_forecast["BookedHours"] / df_forecast["Attendance_h"],
-    0.0
+    df_forecast["Attendance_h"] > 0,
+    df_forecast["Sum_BookedHours_L4"]
+    / df_forecast["Attendance_h"],
+    np.nan
 )
 
-# --- Flexibility percentage
+# Flexibility (%)
+numerator = (
+    df_forecast["Sum_ShiftToFromOtherDepartment_L4"]
+    + df_forecast["Sum_OvertimeHours_L4"]
+    + df_forecast["Sum_HiredPersonnelHours_L4"]
+    + df_forecast["Sum_OutsourcedHours_L4"]
+)
+
+denominator = (
+    df_forecast["Attendance_h"]
+    + df_forecast["Sum_OutsourcedHours_L4"]
+)
+
 df_forecast["Flexibility_pct"] = np.where(
-    (df_forecast["Attendance_h"] + df_forecast["OutsourcedHours"]) != 0,
-    (
-        df_forecast["ShiftToFromOtherDepartment"]
-        + df_forecast["OvertimeHours"]
-        + df_forecast["HiredPersonnelHours"]
-        + df_forecast["OutsourcedHours"]
-    ) / (df_forecast["Attendance_h"] + df_forecast["OutsourcedHours"]),
-    0.0
+    denominator > 0,
+    numerator / denominator,
+    np.nan
 )
 
-# --- Cost per booked hour
+# Cost per Booked Hour
 df_forecast["CostPerBookedHour"] = np.where(
-    df_forecast["BookedHours"] > 0,
-    df_forecast["CostCenterCost"] * 1000 / df_forecast["BookedHours"],
-    0.0
+    df_forecast["Sum_BookedHours_L4"] > 0,
+    df_forecast["Sum_CostCenterCost_L4"] * 1000
+    / df_forecast["Sum_BookedHours_L4"],
+    np.nan
 )
 
-# --- Hours per unit
+# Hours per Unit
 df_forecast["HoursPerUnit"] = np.where(
-    df_forecast["UnitsProduced"] > 0,
+    df_forecast["Sum_UnitsProduced_L4"] > 0,
     (
-        np.where(df_forecast["BookedHours"] > 0, df_forecast["BookedHours"], 0.0)
-        + df_forecast["OutsourcedHours"]
-    ) / df_forecast["UnitsProduced"],
-    0.0
+        df_forecast["Sum_BookedHours_L4"]
+        + df_forecast["Sum_OutsourcedHours_L4"]
+    ) / df_forecast["Sum_UnitsProduced_L4"],
+    np.nan
 )
 
 # ---------------------------------------------------------
-# 3.6 Add metadata from last available data point
+# 3.7 Add metadata from last observed Layer-2 datapoint
 # ---------------------------------------------------------
 
 # Last available real data point for this plant
 last_metadata_row = df_plant.iloc[-1]
 
-# Metadata fields to copy (excluding those already set)
+# Metadata fields to copy (exclude those already set explicitly)
 metadata_to_copy = CATEGORY_MAP["Metadata"] - {
     "PlantName", "Period_Year", "Period_Month"
 }
 
+# Copy metadata values
 for col in metadata_to_copy:
     df_forecast[col] = last_metadata_row.get(col, np.nan)
+
 
 # ---------------------------------------------------------
 # 4. Make output consumer ready
