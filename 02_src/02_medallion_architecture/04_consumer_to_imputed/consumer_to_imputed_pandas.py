@@ -18,7 +18,8 @@ Structure mirrors the original notebook/script for easy review:
  4. Additional median imputations (FTE, WorkingDays) + clipping
  5. Verification & results
  6. Calculation of missing KPIs (CostPerBookedHour & HoursPerUnit)
- 7. Finalize & save
+ 7. Finalize & save imputed dataset for layer 4
+ 8. Aggregate layer 2, recalculate KPIs and safe imputed dataset for layer 2
 
 Notes:
 - This file keeps the explanatory style and order of the original, but adds guards
@@ -462,7 +463,7 @@ df_imputed["HoursPerUnit"] = np.where(
 )
 
 # ---------------------------------------------------------
-# 7. FINALIZE & SAVE
+# 7. FINALIZE & SAVE (Layer 4)
 # ---------------------------------------------------------
 print("\n--- Finalizing and saving imputed dataset ---")
 
@@ -488,8 +489,187 @@ print(f"Columns preserved: {len(df_final.columns)}")
 print("Helper and provenance columns dropped for clean final output.")
 
 # Save to parquet
-output_path = DATA_DIR / "05_imputed" / "gpr_ppr_curated_layer_4_imputed.parquet"
+output_path = DATA_DIR / "05_imputed" / "gpr_ppr_layer_4_imputed.parquet"
 print(f"\nSaving imputed data to: {output_path}")
 df_final.to_parquet(output_path, index=False)
 print("Success! Imputed dataset saved.")
 print(f"Output contains {len(df_final)} rows across {len(df_final.columns)} columns.")
+
+# ---------------------------------------------------------
+# 8. AGGREGATION FROM LAYER 4 TO LAYER 2 
+# ---------------------------------------------------------
+print("\n--- Aggregating Layer 4 data to Layer 2 (Plant-level) ---")
+
+# ---------------------------------------------------------
+# 8.1 Filter dataset for ACTUAL values only
+# ---------------------------------------------------------
+if "VersionType" in df_final.columns:
+    df_layer4 = df_final[df_final["VersionType"] == "Actual"].copy()
+    print(f"Filtered to ACTUAL only: {len(df_layer4)} rows remaining")
+else:
+    df_layer4 = df_final.copy()
+    print("Column 'VersionType' not found – proceeding without filtering")
+
+df_layer4["PeriodDate"] = pd.to_datetime(df_layer4["PeriodDate"])
+
+# ---------------------------------------------------------
+# 8.2 Aggregation logic (Layer 4 → Layer 2)
+# ---------------------------------------------------------
+
+agg_dict = {
+    # Workforce & attendance
+    "BookedHours": "sum",
+    "FullTimeEquivalents": "max",
+    "TheoreticalAttendance": "sum",
+    "NormalAttendance": "sum",
+    "OwnAttendance": "sum",
+    "SickLeaveHours": "sum",
+    "VacationHours": "sum",
+    "OvertimeHours": "sum",
+    "ShiftToFromOtherDepartment": "sum",
+    "HiredPersonnelHours": "sum",
+    "TemporaryWorkers": "sum",
+    "WorkingDays": "mean",
+
+    # Cost & production
+    "OutsourcedHours": "sum",
+    "CostCenterCost": "sum",
+    "PersonnelCost": "sum",
+    "DepreciationCost": "sum",
+    "EnergyCost": "sum",
+    "CostOfWorkforce": "sum",
+    "CostOfWorkforceFactorized": "sum",
+    "OutsourcedServicesDirectCost": "sum",
+    "UnitsProduced": "sum"
+}
+
+# Keep only columns that actually exist
+agg_dict = {k: v for k, v in agg_dict.items() if k in df_layer4.columns}
+
+df_layer2 = (
+    df_layer4
+    .groupby(["PeriodDate", "PlantName"], as_index=False)
+    .agg(agg_dict)
+)
+
+# Rename columns to match Layer-2 naming
+df_layer2 = df_layer2.rename(columns={
+    "BookedHours": "Sum_BookedHours_L4",
+    "FullTimeEquivalents": "Max_FTE_L4",
+    "TheoreticalAttendance": "Sum_TheoreticalAttendance_L4",
+    "NormalAttendance": "Sum_NormalAttendance_L4",
+    "OwnAttendance": "Sum_OwnAttendance_L4",
+    "SickLeaveHours": "Sum_SickLeaveHours_L4",
+    "VacationHours": "Sum_VacationHours_L4",
+    "OvertimeHours": "Sum_OvertimeHours_L4",
+    "ShiftToFromOtherDepartment": "Sum_ShiftToFromOtherDepartment_L4",
+    "HiredPersonnelHours": "Sum_HiredPersonnelHours_L4",
+    "TemporaryWorkers": "Sum_TemporaryWorkers_L4",
+    "WorkingDays": "Avg_WorkingDays_L4",
+    "OutsourcedHours": "Sum_OutsourcedHours_L4",
+    "CostCenterCost": "Sum_CostCenterCost_L4",
+    "PersonnelCost": "Sum_PersonnelCost_L4",
+    "DepreciationCost": "Sum_DepreciationCost_L4",
+    "EnergyCost": "Sum_EnergyCost_L4",
+    "CostOfWorkforce": "Sum_CostOfWorkforce_L4",
+    "CostOfWorkforceFactorized": "Sum_CostOfWorkforceFactorized_L4",
+    "OutsourcedServicesDirectCost": "Sum_OutsourcedServicesDirectCost_L4",
+    "UnitsProduced": "Sum_UnitsProduced_L4"
+})
+
+print(f"Layer 2 aggregation completed: {df_layer2.shape}")
+
+static_cols = [
+    "PlantStatus",
+    "ProductionArea",
+    "Currency"
+]
+
+df_static = (
+    df_layer4
+    .groupby(["PeriodDate", "PlantName"], as_index=False)[static_cols]
+    .first()
+)
+
+df_layer2 = df_layer2.merge(
+    df_static,
+    on=["PeriodDate", "PlantName"],
+    how="left"
+)
+
+# ---------------------------------------------------------
+# 8.3 Recalculate KPIs on Layer 2
+# ---------------------------------------------------------
+print("\n--- Recalculating KPIs on Layer 2 ---")
+
+# Cost per Booked Hour
+df_layer2["CostPerBookedHour"] = np.where(
+    df_layer2["Sum_BookedHours_L4"] > 0,
+    df_layer2["Sum_CostCenterCost_L4"] * 1000 / df_layer2["Sum_BookedHours_L4"],
+    np.nan
+)
+
+# Hours per Unit
+df_layer2["HoursPerUnit"] = np.where(
+    df_layer2["Sum_UnitsProduced_L4"] > 0,
+    (
+        df_layer2["Sum_BookedHours_L4"]
+        + df_layer2.get("Sum_OutsourcedHours_L4", 0)
+    ) / df_layer2["Sum_UnitsProduced_L4"],
+    np.nan
+)
+
+#Attendance(h)
+df_layer2["Attendance(h)"] = (
+    df_layer2.get("Sum_NormalAttendance_L4", 0)
+    + df_layer2.get("Sum_ShiftToFromOtherDepartment_L4", 0)
+    + df_layer2.get("Sum_OvertimeHours_L4", 0)
+    + df_layer2.get("Sum_HiredPersonnelHours_L4", 0)
+)
+
+#SickLeave(%)
+df_layer2["SickLeave(%)"] = np.where(
+    df_layer2.get("Sum_TheoreticalAttendance_L4", 0) > 0,
+    df_layer2.get("Sum_SickLeaveHours_L4", 0)
+    / df_layer2.get("Sum_TheoreticalAttendance_L4", 0),
+    np.nan
+)
+
+#EfficiencyOfAttendance
+df_layer2["EfficiencyOfAttendance(%)"] = np.where(
+    df_layer2["Attendance(h)"] > 0,
+    df_layer2.get("Sum_BookedHours_L4", 0) / df_layer2["Attendance(h)"],
+    np.nan
+)
+
+#Flexibility(%)
+numerator = (
+    df_layer2.get("Sum_ShiftToFromOtherDepartment_L4", 0)
+    + df_layer2.get("Sum_OvertimeHours_L4", 0)
+    + df_layer2.get("Sum_HiredPersonnelHours_L4", 0)
+    + df_layer2.get("Sum_OutsourcedHours_L4", 0)
+)
+
+denominator = (
+    df_layer2["Attendance(h)"]
+    + df_layer2.get("Sum_OutsourcedHours_L4", 0)
+)
+
+df_layer2["Flexibility(%)"] = np.where(
+    denominator > 0,
+    numerator / denominator,
+    np.nan
+)
+
+print("KPI recalculation finished.")
+
+# ---------------------------------------------------------
+# 8.4 Save Layer 2 dataset
+# ---------------------------------------------------------
+output_layer2_path = DATA_DIR / "05_imputed" / "gpr_ppr_layer_2_imputed.parquet"
+df_layer2.to_parquet(output_layer2_path, index=False)
+
+print(f"\nLayer 2 dataset successfully saved to:")
+print(output_layer2_path)
+print(f"Rows: {len(df_layer2)}, Columns: {len(df_layer2.columns)}")
+

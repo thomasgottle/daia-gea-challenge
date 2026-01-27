@@ -1,0 +1,2 @@
+PlantName,Period_Year,Period_Month,Currency,ProductionArea,ReportStatus,BookedHours,CostCenterCost,CostOfWorkforce,CostOfWorkforceFactorized,DepreciationCost,EnergyCost,FullTimeEquivalents,HiredPersonnelHours,NormalAttendance,OutsourcedHours,OutsourcedServicesDirectCost,OvertimeHours,OwnAttendance,PersonnelCost,ShiftToFromOtherDepartment,SickLeaveHours,TemporaryWorkers,TheoreticalAttendance,UnitsProduced,VacationHours,WorkingDays,Attendance_h,CostPerBookedHour,EfficiencyOfAttendance_pct,Flexibility_pct,HoursPerUnit,SickLeave_pct
+Ahaus,2026,2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
