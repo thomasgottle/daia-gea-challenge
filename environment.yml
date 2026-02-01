@@ -9,5 +9,6 @@ dependencies:
   - pyspark
   - scikit-learn
   - matplotlib
-  - streamlit
+  - 06_streamlit
   - pip
+# seaborn?
