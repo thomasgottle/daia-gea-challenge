@@ -19,7 +19,7 @@ Summary of code:
 CURRENT_FILE = Path(__file__).resolve()
 PROJECT_ROOT = CURRENT_FILE.parents[3]
 DATA_DIR = PROJECT_ROOT / "01_data"
-csv_path = DATA_DIR / "01_source_raw" / "gp_perfman_lab.raw.gpr_ppr_raw.csv"
+csv_path = DATA_DIR / "01_source_raw" / "gp_perfman_lab.raw.gpr_ppr_raw_full.csv"
 
 #Read in CSV file and separate columns
 
