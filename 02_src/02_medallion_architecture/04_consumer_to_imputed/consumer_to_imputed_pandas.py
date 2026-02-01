@@ -95,6 +95,9 @@ df_imputed['BookedHours_Imputed'] = df_imputed['BookedHours']
 can_impute = condition_missing & df_imputed['AvgHoursPerHead'].notna() & (df_imputed['TotalStaff_Heads'] > 0) & df_imputed['PlantName'].isin(allowed_plants)
 df_imputed.loc[can_impute, 'BookedHours_Imputed'] = calculated_hours.loc[can_impute].round(2)
 
+# Enforce logical constraint: BookedHours must be at least External_Hours_Sum
+df_imputed.loc[can_impute, 'BookedHours_Imputed'] = df_imputed.loc[can_impute, ['BookedHours_Imputed', 'External_Hours_Sum']].max(axis=1)
+
 # After initial imputation, apply a plant-level cap to avoid extreme values
 if not valid_data.empty:
     plant_caps = valid_data.groupby('PlantName')['BookedHours'].quantile(0.95)
@@ -147,6 +150,10 @@ else:
 # Final check
 remaining_bh = int((df_imputed['BookedHours_Imputed'].isna() | (df_imputed['BookedHours_Imputed'] == 0)).sum())
 print(f"Final BookedHours missing/zero count: {remaining_bh}")
+
+# Apply final floor constraint to ALL rows (safety net)
+df_imputed['BookedHours_Imputed'] = df_imputed[['BookedHours_Imputed', 'External_Hours_Sum']].max(axis=1)
+print("Applied final floor constraint: BookedHours_Imputed >= External_Hours_Sum for all rows")
 
 # ---------------------------------------------------------
 # 4. OPTIONAL: Impute FTE and WorkingDays (hierarchical median)
@@ -401,7 +408,11 @@ vars_of_interest = ['BookedHours','FullTimeEquivalents','WorkingDays','CostOfWor
 for v in vars_of_interest:
     if v in df_ready.columns or v in df_imputed.columns:
         before = df_ready[v] if v in df_ready.columns else pd.Series(dtype=float)
-        after = df_imputed[v] if v in df_imputed.columns else pd.Series(dtype=float)
+        # Use BookedHours_Imputed since main column not updated yet
+        if v == 'BookedHours' and 'BookedHours_Imputed' in df_imputed.columns:
+            after = df_imputed['BookedHours_Imputed']
+        else:
+            after = df_imputed[v] if v in df_imputed.columns else pd.Series(dtype=float)
         print(f"\n--- {v} ---")
         if not before.empty:
             print('Before:')
@@ -435,6 +446,116 @@ if imputed_mask.any():
 if clipped_mask.any():
     print('\nSample clipped imputed rows (BookedHours capped):')
     print(df_imputed.loc[clipped_mask, ['PlantName','PeriodDate','BookedHours_Imputed']].head(10))
+
+# ---------------------------------------------------------
+# 5.5 Quality Checks
+# ---------------------------------------------------------
+print('\n--- Quality Checks: Distribution stability, outliers, logical consistency ---')
+
+quality_warnings = []
+
+# Check 1: Distribution shifts
+for var in vars_of_interest:
+    if var not in df_ready.columns:
+        continue
+    
+    # Skip WorkingDays - clipping to [1,31] causes expected large shift
+    if var == 'WorkingDays':
+        continue
+    
+    original_valid = df_ready[var].dropna()
+    if var == 'BookedHours' and 'BookedHours_Imputed' in df_imputed.columns:
+        imputed_valid = df_imputed['BookedHours_Imputed'].dropna()
+    else:
+        imputed_valid = df_imputed[var].dropna() if var in df_imputed.columns else pd.Series(dtype=float)
+    
+    if len(original_valid) == 0 or len(imputed_valid) == 0:
+        continue
+    
+    orig_mean = original_valid.mean()
+    imp_mean = imputed_valid.mean()
+    mean_shift = abs(orig_mean - imp_mean) / orig_mean * 100 if orig_mean != 0 else 0
+    
+    if mean_shift > 10:
+        quality_warnings.append(f"{var}: mean shifted {mean_shift:.1f}% (threshold: 10%)")
+
+# Check 2: Outliers in imputed values
+for var in vars_of_interest:
+    if var == 'BookedHours':
+        ready_col = df_ready['BookedHours'] if 'BookedHours' in df_ready.columns else pd.Series(dtype=float)
+        imputed_col = df_imputed['BookedHours_Imputed'] if 'BookedHours_Imputed' in df_imputed.columns else pd.Series(dtype=float)
+    else:
+        ready_col = df_ready[var] if var in df_ready.columns else pd.Series(dtype=float)
+        imputed_col = df_imputed[var] if var in df_imputed.columns else pd.Series(dtype=float)
+    
+    if ready_col.empty or imputed_col.empty:
+        continue
+    
+    imputed_mask = ready_col.isna() & imputed_col.notna()
+    if not imputed_mask.any():
+        continue
+    
+    imputed_values = imputed_col[imputed_mask]
+    Q1 = imputed_col.quantile(0.25)
+    Q3 = imputed_col.quantile(0.75)
+    IQR = Q3 - Q1
+    
+    outliers = imputed_values[(imputed_values < Q1 - 1.5*IQR) | (imputed_values > Q3 + 1.5*IQR)]
+    outlier_pct = len(outliers) / len(imputed_values) * 100 if len(imputed_values) > 0 else 0
+    
+    if outlier_pct > 10:
+        quality_warnings.append(f"{var}: {outlier_pct:.1f}% outliers in imputed values (threshold: 10%)")
+
+# Check 3: Logical consistency
+if 'BookedHours_Imputed' in df_imputed.columns and 'External_Hours_Sum' in df_imputed.columns:
+    # Only check imputed rows, not original data
+    was_imputed = (df_ready['BookedHours'].isna() | (df_ready['BookedHours'] == 0)) & df_imputed['BookedHours_Imputed'].notna()
+    violations = df_imputed[was_imputed & (df_imputed['BookedHours_Imputed'] < df_imputed['External_Hours_Sum'])]
+    if len(violations) > 0:
+        quality_warnings.append(f"BookedHours < External_Hours_Sum in {len(violations)} imputed rows")
+
+if 'CostOfWorkforce' in df_imputed.columns and 'TotalStaff_Heads' in df_imputed.columns:
+    valid_staff = df_imputed[df_imputed['TotalStaff_Heads'] > 0]
+    if len(valid_staff) > 0:
+        cost_per_head = valid_staff['CostOfWorkforce'] / valid_staff['TotalStaff_Heads']
+        extreme_cost = cost_per_head[(cost_per_head < 0) | (cost_per_head > 100000)]
+        if len(extreme_cost) > 0:
+            quality_warnings.append(f"CostPerHead extreme values (<0 or >100k): {len(extreme_cost)} rows")
+
+# Check 4: Correlation preservation
+if 'CostOfWorkforce' in df_ready.columns and 'TemporaryWorkers' in df_ready.columns:
+    original_corr = df_ready[['CostOfWorkforce', 'TemporaryWorkers']].corr().iloc[0, 1]
+    imputed_corr = df_imputed[['CostOfWorkforce', 'TemporaryWorkers']].corr().iloc[0, 1]
+    corr_drop = abs(original_corr - imputed_corr)
+    if corr_drop > 0.1:
+        quality_warnings.append(f"CostOfWorkforce-TemporaryWorkers correlation dropped {corr_drop:.3f}")
+
+# Check 5: Completeness
+completeness_targets = {
+    'BookedHours': 99.0,
+    'FullTimeEquivalents': 100.0,
+    'WorkingDays': 100.0,
+    'CostOfWorkforce': 99.5
+}
+
+for var, target in completeness_targets.items():
+    if var == 'BookedHours' and 'BookedHours_Imputed' in df_imputed.columns:
+        check_col = df_imputed['BookedHours_Imputed']
+    elif var in df_imputed.columns:
+        check_col = df_imputed[var]
+    else:
+        continue
+    
+    completeness = (1 - check_col.isna().mean()) * 100
+    if completeness < target:
+        quality_warnings.append(f"{var}: {completeness:.2f}% complete (target: {target}%)")
+
+if len(quality_warnings) == 0:
+    print('All quality checks passed.')
+else:
+    print(f'{len(quality_warnings)} quality warnings:')
+    for warning in quality_warnings:
+        print(f'  - {warning}')
 
 # ---------------------------------------------------------
 # 6. Calculate the missing KPIs (Cost/booked hour, Hours per unit)
@@ -489,6 +610,7 @@ print("Helper and provenance columns dropped for clean final output.")
 
 # Save to parquet
 output_path = DATA_DIR / "05_imputed" / "gpr_ppr_curated_layer_4_imputed.parquet"
+output_path.parent.mkdir(parents=True, exist_ok=True)
 print(f"\nSaving imputed data to: {output_path}")
 df_final.to_parquet(output_path, index=False)
 print("Success! Imputed dataset saved.")
