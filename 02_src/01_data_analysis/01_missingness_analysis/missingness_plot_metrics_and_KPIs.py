@@ -20,7 +20,7 @@ Aim:
 CURRENT_FILE = Path(__file__).resolve()
 PROJECT_ROOT = CURRENT_FILE.parents[3]
 DATA_DIR = PROJECT_ROOT / "01_data"
-file_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4.parquet"
+file_path = DATA_DIR / "05_imputed" / "gpr_ppr_layer_4_imputed.parquet"
 
 df_curated = pd.read_parquet(file_path)
 
@@ -35,12 +35,8 @@ analysis_vars = [
     "BookedHours",
     "FullTimeEquivalents",
     "WorkingDays",
-    "BudgetedHours",
     "CostOfWorkforce",
-    "Attendance(h)",
-    "EfficiencyOfAttendance(%)",
-    "Flexibility(%)",
-    "SickLeave(%)"
+    
 ]
 
 # -------------------------------------------------
@@ -122,7 +118,7 @@ for i in range(missingness_by_plant.shape[0]):
         metric_name = missingness_by_plant.columns[j]
         value = missingness_by_plant.iloc[i, j]
 
-        if metric_name in annotated_metrics and value > 0:
+        if metric_name in annotated_metrics and value >= 0:
             
             text_color = "white" if value < 55 else "black"
 

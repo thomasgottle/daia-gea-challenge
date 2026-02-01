@@ -5,8 +5,6 @@ import argparse
 import webbrowser
 
 """
-TODO: Change forecasting to layer 2 perspective
-
 Summary of code:
 1. Imputed dataset is loaded from folder "01_data/05_imputed"
 2. Command line arguments are read and formats are checked
@@ -64,14 +62,15 @@ MONTH_TO_INT = {
     "September": 9, "October": 10, "November": 11, "December": 12,
 }
 
+#Month has to be in the given list
 if month not in MONTH_TO_INT:
     raise ValueError("Month must be full English name (e.g. January).")
-
+#plant has to be in the given list
 if plant not in active_plants:
     raise ValueError(f"Plant '{plant}' not found in Layer-2 dataset.")
 
 target_month_int = MONTH_TO_INT[month]
-
+# year must not be greater than +2 from the last reporting year
 max_year_in_data = df_ready["Period_Year"].max()
 if year > max_year_in_data + 2:
     raise ValueError("Forecasting limited to two years beyond last available data.")
@@ -282,7 +281,6 @@ metadata_to_copy = CATEGORY_MAP["Metadata"] - {
 for col in metadata_to_copy:
     df_forecast[col] = last_metadata_row.get(col, np.nan)
 
-
 # ---------------------------------------------------------
 # 4. Make output consumer ready
 # ---------------------------------------------------------
@@ -437,12 +435,12 @@ html_content = f"""
 
 html_file.write_text(html_content, encoding="utf-8")
 
-storage_dir_rel = Path("01_data") / "06_forecast_results"
-
-print(
-    f"\nForecast results HTML created:\n{html_file}"
-    f"\nStored in folder (from repository root):\n{storage_dir_rel}"
-)
+print(f"\nForecast results HTML created:\n{html_file}")
 
 # Open automatically in browser
 webbrowser.open(html_file.as_uri())
+
+
+
+
+
