@@ -408,6 +408,172 @@ if clipped_mask.any():
     print(df_imputed.loc[clipped_mask, ['PlantName','PeriodDate','BookedHours_Imputed']].head(10))
 
 # ---------------------------------------------------------
+# 5.5 AUTOMATED QUALITY CHECKS
+# ---------------------------------------------------------
+print('\n' + '='*60)
+print('AUTOMATED IMPUTATION QUALITY ASSESSMENT')
+print('='*60)
+
+quality_issues = []
+
+# Check 1: Distribution comparison (mean/median shouldn't shift wildly)
+print('\n[CHECK 1] Distribution Stability')
+for var in vars_of_interest:
+    if var not in df_ready.columns or var not in df_imputed.columns:
+        continue
+    
+    original_valid = df_ready[var].dropna()
+    imputed_valid = df_imputed[var].dropna()
+    
+    if len(original_valid) == 0:
+        continue
+    
+    orig_mean = original_valid.mean()
+    imp_mean = imputed_valid.mean()
+    orig_median = original_valid.median()
+    imp_median = imputed_valid.median()
+    
+    mean_shift = abs(orig_mean - imp_mean) / orig_mean * 100
+    median_shift = abs(orig_median - imp_median) / orig_median * 100
+    
+    print(f"\n  {var}:")
+    print(f"    Original - Mean: {orig_mean:.2f}, Median: {orig_median:.2f}")
+    print(f"    Imputed  - Mean: {imp_mean:.2f}, Median: {imp_median:.2f}")
+    print(f"    Shift    - Mean: {mean_shift:.2f}%, Median: {median_shift:.2f}%")
+    
+    if mean_shift > 10:  # >10% shift is suspicious
+        quality_issues.append(f"{var}: Mean shifted {mean_shift:.1f}%")
+        print(f"    ⚠ WARN: Mean shift >10%")
+    else:
+        print(f"    ✓ PASS")
+
+# Check 2: Outlier detection on imputed values
+print('\n[CHECK 2] Outlier Detection (IQR method on imputed values)')
+for var in vars_of_interest:
+    if var not in df_imputed.columns:
+        continue
+    
+    imputed_mask = (df_ready[var].isna()) & (df_imputed[var].notna())
+    if not imputed_mask.any():
+        print(f"\n  {var}: No imputed values to check")
+        continue
+    
+    imputed_values = df_imputed.loc[imputed_mask, var]
+    Q1 = df_imputed[var].quantile(0.25)
+    Q3 = df_imputed[var].quantile(0.75)
+    IQR = Q3 - Q1
+    
+    outliers = imputed_values[(imputed_values < Q1 - 1.5*IQR) | (imputed_values > Q3 + 1.5*IQR)]
+    outlier_pct = len(outliers) / len(imputed_values) * 100 if len(imputed_values) > 0 else 0
+    
+    print(f"\n  {var}:")
+    print(f"    Total imputed: {len(imputed_values)}")
+    print(f"    Outliers (IQR): {len(outliers)} ({outlier_pct:.2f}%)")
+    print(f"    Q1={Q1:.2f}, Q3={Q3:.2f}, IQR={IQR:.2f}")
+    
+    if len(outliers) > 0:
+        print(f"    Outlier range: [{outliers.min():.2f}, {outliers.max():.2f}]")
+    
+    if outlier_pct > 5:
+        quality_issues.append(f"{var}: {outlier_pct:.1f}% outliers in imputed values")
+        print(f"    ⚠ WARN: Outlier % >5%")
+    print(f"\n  BookedHours >= External_Hours_Sum:")
+    print(f"    Total rows: {len(df_imputed)}")
+    print(f"    Violations: {len(violations)}")
+    
+    if len(violations) > 0:
+        quality_issues.append(f"BookedHours < External_Hours_Sum in {len(violations)} rows")
+        print(f"    Sample violations:")
+        print(violations[['PlantName', 'PeriodDate', 'BookedHours', 'External_Hours_Sum']].head(5))
+        print(f"    ⚠ WARN: Should be 0 violations")
+    else:
+        print(f"    ✓ PASS")
+
+# 3b: CostPerHead in reasonable range
+if 'CostOfWorkforce' in df_imputed.columns and 'TotalStaff_Heads' in df_imputed.columns:
+    valid_staff = df_imputed[df_imputed['TotalStaff_Heads'] > 0]
+    cost_per_head = valid_staff['CostOfWorkforce'] / valid_staff['TotalStaff_Heads']
+    extreme_cost = cost_per_head[(cost_per_head < 0) | (cost_per_head > 100000)]
+    
+    print(f"\n  CostPerHead (CostOfWorkforce / TotalStaff_Heads):")
+    print(f"    Mean: {cost_per_head.mean():.2f}")
+    print(f"    Median: {cost_per_head.median():.2f}")
+    print(f"    Range: [{cost_per_head.min():.2f}, {cost_per_head.max():.2f}]")
+    print(f"    Extreme values (<0 or >100k): {len(extreme_cost)}")
+    
+    if len(extreme_cost) > 0:
+        quality_issues.append(f"CostPerHead extreme values: {len(extreme_cost)} rows")
+        print(f"    ⚠ WARN: Extreme values detected")
+    else:
+        print(f"    ✓ PASS")
+# 3b: CostPerHead in reasonable range
+if 'CostOfWorkforce' in df_imputed.columns and 'TotalStaff_Heads' in df_imputed.columns:
+    cost_per_head = df_imputed[df_imputed['TotalStaff_Heads'] > 0]['CostOfWorkforce'] / df_imputed[df_imputed['TotalStaff_Heads'] > 0]['TotalStaff_Heads']
+    print(f"\n  CostOfWorkforce vs TemporaryWorkers correlation:")
+    print(f"    Original (valid only): {original_corr:.4f}")
+    print(f"    After imputation:      {imputed_corr:.4f}")
+    print(f"    Change:                {corr_drop:.4f}")
+    
+    if corr_drop > 0.1:
+        quality_issues.append(f"CostOfWorkforce-TemporaryWorkers correlation dropped {corr_drop:.3f}")
+        print(f"    ⚠ WARN: Correlation drop >0.1")
+    else:
+        print(f"    ✓ PASS")
+        print(f"  ✓ CostPerHead: All in reasonable range")
+
+# Check 4: Correlation preservation (CostOfWorkforce vs TemporaryWorkers)
+print('\n[CHECK 4] Correlation Preservation')
+if 'CostOfWorkforce' in df_ready.columns and 'TemporaryWorkers' in df_ready.columns:
+    original_corr = df_ready[['CostOfWorkforce', 'TemporaryWorkers']].corr().iloc[0, 1]
+    imputed_corr = df_imputed[['CostOfWorkforce', 'TemporaryWorkers']].corr().iloc[0, 1]
+    corr_drop = abs(original_corr - imputed_corr)
+    
+    total_rows = len(df_imputed)
+    missing_count = df_imputed[var].isna().sum()
+    completeness = (1 - df_imputed[var].isna().mean()) * 100
+    
+    print(f"\n  {var}:")
+    print(f"    Total rows:    {total_rows}")
+    print(f"    Missing:       {missing_count}")
+    print(f"    Completeness:  {completeness:.2f}%")
+    print(f"    Target:        {target}%")
+    
+    if completeness < target:
+        quality_issues.append(f"{var}: {completeness:.2f}% complete (target {target}%)")
+        print(f"    ⚠ WARN: Below target")
+    else:
+        print(f"    ✓ PASS")
+print('\n[CHECK 5] Completeness Targets')
+completeness_targets = {
+    'BookedHours': 99.0,
+    'FullTimeEquivalents': 100.0,
+    'WorkingDays': 100.0,
+    'CostOfWorkforce': 99.5
+}
+
+for var, target in completeness_targets.items():
+    if var not in df_imputed.columns:
+        continue
+    
+    completeness = (1 - df_imputed[var].isna().mean()) * 100
+    
+    if completeness < target:
+        quality_issues.append(f"{var}: {completeness:.2f}% complete (target {target}%)")
+        print(f"  ⚠ {var}: {completeness:.2f}% (target ≥{target}%)")
+    else:
+        print(f"  ✓ {var}: {completeness:.2f}% complete")
+
+# Final summary
+print('\n' + '='*60)
+if len(quality_issues) == 0:
+    print('✓ ALL QUALITY CHECKS PASSED')
+else:
+    print(f'⚠ {len(quality_issues)} QUALITY ISSUES DETECTED:')
+    for issue in quality_issues:
+        print(f'  - {issue}')
+print('='*60)
+
+# ---------------------------------------------------------
 # 6. FINALIZE & SAVE
 # ---------------------------------------------------------
 print("\n--- Finalizing and saving imputed dataset ---")
