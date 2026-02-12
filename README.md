@@ -146,20 +146,29 @@ Install:
 
 ---
 
-### 1) Clone Repository
+### 1) Clone the Repository
 
 ```bash
 git clone https://github.com/thomasgottle/daia-gea-challenge.git
 cd daia-gea-challenge
 ```
 
-### 2) Create Environment
-```bash
+### 2) Create the Environment
+
 This project uses a Conda environment defined in `environment.yml`.
 It ensures reproducibility and compatibility across systems.
 
+Run the following commands in your terminal:
+
+```bash
 conda env create -f environment.yml
 conda activate daia
+```
+
+If the environment already exists and you need to update it:
+
+```bash
+conda env update -f environment.yml --prune
 ```
 
 ### 3) Contributing
