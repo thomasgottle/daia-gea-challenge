@@ -118,7 +118,6 @@ over purely predictive performance.
 ---
 
 ## Tech Stack
-_Add/Change [badges](https://github.com/Ileriayo/markdown-badges) if necessary._
 
 ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white)
@@ -143,7 +142,7 @@ Install:
 - Git  
 - Anaconda (recommended)  
 - Python ≥ 3.9  
-- Code editor (VSCode / PyCharm)
+- Code editor (VSCode / PyCharm / Windsurf)
 
 ---
 
@@ -218,6 +217,7 @@ daia-gea-challenge/
 ├── README.md
 └── .gitignore
 ...
+```
 
 ## Authors 
 Adrian Rahimi, adrian.rahimi@tum.de, 03804483 <br>
