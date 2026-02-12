@@ -181,6 +181,11 @@ git push -u origin <branch-name>
 Streamlit was initially included in the project environment to enable potential interactive data visualization and dashboarding use cases. 
 However, as the project scope evolved and shifted its primary focus toward data preparation, validation, and forecasting, data visualization was deliberately excluded from the final implementation.
 
+To check out the Streamlit app, you can run the following command from the repository's root:
+
+```bash
+streamlit run 04_streamlit/gea-app.py
+```
 
 ## Repository Structure
 
