@@ -107,7 +107,7 @@ The forecasting solution:
 - Combines trend extrapolation and seasonal persistence
 - Applies smoothing parameter λ ∈ [0,1]
 
-The approach prioritizes:
+The approach prioritizes
 
 - Interpretability  
 - Robustness  
@@ -118,7 +118,6 @@ over purely predictive performance.
 ---
 
 ## Tech Stack
-_Add/Change [badges](https://github.com/Ileriayo/markdown-badges) if necessary._
 
 ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white)
@@ -143,7 +142,7 @@ Install:
 - Git  
 - Anaconda (recommended)  
 - Python ≥ 3.9  
-- Code editor (VSCode / PyCharm)
+- Code editor (VSCode / PyCharm / Windsurf)
 
 ---
 
@@ -182,6 +181,11 @@ git push -u origin <branch-name>
 Streamlit was initially included in the project environment to enable potential interactive data visualization and dashboarding use cases. 
 However, as the project scope evolved and shifted its primary focus toward data preparation, validation, and forecasting, data visualization was deliberately excluded from the final implementation.
 
+To check out the Streamlit app, you can run the following command from the repository's root:
+
+```bash
+streamlit run 04_streamlit/gea-app.py
+```
 
 ## Repository Structure
 
@@ -218,6 +222,7 @@ daia-gea-challenge/
 ├── README.md
 └── .gitignore
 ...
+```
 
 ## Authors 
 Adrian Rahimi, adrian.rahimi@tum.de, 03804483 <br>
