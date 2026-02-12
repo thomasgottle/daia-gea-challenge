@@ -107,7 +107,7 @@ The forecasting solution:
 - Combines trend extrapolation and seasonal persistence
 - Applies smoothing parameter λ ∈ [0,1]
 
-The approach prioritizes:
+The approach prioritizes
 
 - Interpretability  
 - Robustness  
