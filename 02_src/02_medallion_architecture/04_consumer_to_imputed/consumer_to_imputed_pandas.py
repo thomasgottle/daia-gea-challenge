@@ -519,7 +519,7 @@ df_layer4["PeriodDate"] = pd.to_datetime(df_layer4["PeriodDate"])
 agg_dict = {
     # Workforce & attendance
     "BookedHours": "sum",
-    "FullTimeEquivalents": "max",
+    "FullTimeEquivalents": "sum",
     "TheoreticalAttendance": "sum",
     "NormalAttendance": "sum",
     "OwnAttendance": "sum",

@@ -2,6 +2,13 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
+"""
+Summary of code:
+1. This file first loads the dataset given at the start of the project and the updated dataset for 2025 (provided on the 23th of January)
+2. Then this file deletes the year 2025 of the initial dataset and includes the updated dataset for 2025
+3. Finally a most recent dataset is exported
+"""
+
 # -------------------------------------------------
 # 1. Access Data
 # -------------------------------------------------

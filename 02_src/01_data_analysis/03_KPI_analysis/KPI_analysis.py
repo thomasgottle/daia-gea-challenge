@@ -191,3 +191,5 @@ df_l4["diff_Atte"] = df_l4["KFAHc_Atte"] - df_l4["KFAHc_Atte_calc"]
 df_l4["diff_Effi"] = df_l4["KFAHc_Effi"] - df_l4["KFAHc_Effi_calc"]
 df_l4["diff_FlxP"] = df_l4["KFAHc_FlxP"] - df_l4["KFAHc_FlxP_calc"]
 df_l4["diff_SicP"] = df_l4["KFAHc_SicP"] - df_l4["KFAHc_SicP_calc"]
+
+

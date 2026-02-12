@@ -6,7 +6,7 @@ from matplotlib.colors import LinearSegmentedColormap
 
 """
 This code file creates a missingness heatmap having the metrics & KPIs on the x-axis
-and the list of plants on the y-axis.
+and the list of (first 15) plants on the y-axis.
 
 Aim:
 - Visualize missingness of metrics/KPIs per plant
@@ -20,7 +20,7 @@ Aim:
 CURRENT_FILE = Path(__file__).resolve()
 PROJECT_ROOT = CURRENT_FILE.parents[3]
 DATA_DIR = PROJECT_ROOT / "01_data"
-file_path = DATA_DIR / "05_imputed" / "gpr_ppr_layer_4_imputed.parquet"
+file_path = DATA_DIR / "03_curated" / "gpr_ppr_curated_layer_4.parquet"
 
 df_curated = pd.read_parquet(file_path)
 
@@ -36,7 +36,7 @@ analysis_vars = [
     "FullTimeEquivalents",
     "WorkingDays",
     "CostOfWorkforce",
-    
+    "BudgetedHours"
 ]
 
 # -------------------------------------------------
@@ -50,6 +50,9 @@ missingness_by_plant = (
     .groupby("PlantName")[analysis_vars]
     .apply(lambda x: x.isna().mean() * 100)
 )
+# Keep only first 15 plants for plotting 
+missingness_by_plant = missingness_by_plant.head(15)
+
 
 # -------------------------------------------------
 # 4. Plot heatmap with continuous color gradient
@@ -93,12 +96,14 @@ plt.xticks(
     ticks=np.arange(len(missingness_by_plant.columns)),
     labels=missingness_by_plant.columns,
     rotation=45,
-    ha="right"
+    ha="right",
+    fontsize=12
 )
 
 plt.yticks(
     ticks=np.arange(len(missingness_by_plant.index)),
-    labels=missingness_by_plant.index
+    labels=missingness_by_plant.index,
+    fontsize=12
 )
 
 # -------------------------------------------------
@@ -127,7 +132,7 @@ for i in range(missingness_by_plant.shape[0]):
                 f"{value:.1f}%",
                 ha="center",
                 va="center",
-                fontsize=7,
+                fontsize=12,
                 color=text_color
             )
 
