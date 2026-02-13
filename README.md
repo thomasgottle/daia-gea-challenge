@@ -206,11 +206,11 @@ daia-gea-challenge/
 │   │   ├── 03_curated_to_consumer/
 │   │   └── 04_consumer_to_imputed/
 │   ├── 03_data_validation/    # Rule-based validation logic
-│   └── 04_data_forecasting/   # Statistical forecasting models
+│   └── 04_data_forecasting/   # Statistical forecasting model
 │
-├── 03_docs/                   # Report, figures, final submission
+├── 03_docs/                   # Report, presentations & Excel files
 │
-├── 04_streamlit/              # Interactive dashboard
+├── 04_streamlit/              
 │   ├── pages/
 │   └── gea-app.py
 │
